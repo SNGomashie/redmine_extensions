@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+# Conventional Commits check: <type>(<scope>)!: <subject>, header at most 72 characters.
+# Enabled by `git config core.hooksPath .githooks` (post-create.sh does it).
+# Types:  build chore ci docs feat fix perf refactor revert style test
+# Scopes: kanban options api ui i18n build devcontainer deps tools test docs ci (optional)
+set -euo pipefail
+
+msg_file="$1"
+header=$(grep -v '^#' "$msg_file" | sed -n '1p')
+
+# Messages git writes itself.
+if [[ "$header" =~ ^(Merge\ |Revert\ \"|fixup!\ |squash!\ |amend!\ ) ]]; then
+  exit 0
+fi
+
+types='build|chore|ci|docs|feat|fix|perf|refactor|revert|style|test'
+scopes='kanban|options|api|ui|i18n|build|devcontainer|deps|tools|test|docs|ci'
+pattern="^($types)(\(($scopes)\))?!?: [^ ].*[^.]$"
+
+fail() {
+  {
+    echo "commit-msg: $1"
+    echo "  got:      $header"
+    echo "  expected: <type>(<scope>)!: <subject>   e.g. feat(kanban): drag cards between columns"
+    echo "  types:    ${types//|/ }"
+    echo "  scopes:   ${scopes//|/ } (optional)"
+  } >&2
+  exit 1
+}
+
+[ -n "$header" ] || fail "empty commit message"
+[[ "$header" =~ $pattern ]] || fail "header is not a Conventional Commit (or ends with a period)"
+[ "${#header}" -le 72 ] || fail "header is ${#header} characters, max 72"
+
+# Second line must be blank when there is a body.
+second=$(grep -v '^#' "$msg_file" | sed -n '2p')
+[ -z "$second" ] || fail "leave a blank line between the header and the body"

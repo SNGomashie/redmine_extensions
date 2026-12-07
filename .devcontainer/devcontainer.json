@@ -1,0 +1,26 @@
+{
+  "name": "redmine-extensions (Node + Redmine 7.0)",
+  "dockerComposeFile": "docker-compose.yml",
+  "service": "app",
+  "runServices": ["app", "redmine", "redmine-seed", "db"],
+  "workspaceFolder": "/workspace",
+  "remoteUser": "dev",
+  "shutdownAction": "stopCompose",
+  "forwardPorts": ["redmine:3000"],
+  "portsAttributes": {
+    "redmine:3000": { "label": "Redmine" }
+  },
+  "postCreateCommand": ".devcontainer/post-create.sh",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "dbaeumer.vscode-eslint",
+        "ms-playwright.playwright",
+        "vitest.explorer"
+      ],
+      "settings": {
+        "files.watcherExclude": { "**/dist/**": true, "**/tmp/**": true }
+      }
+    }
+  }
+}

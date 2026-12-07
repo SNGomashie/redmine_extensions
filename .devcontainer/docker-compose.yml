@@ -1,0 +1,99 @@
+# Dev stack: Node + Playwright Chromium (app), stock Redmine (redmine), PostgreSQL (db), and a one-shot job that
+# seeds Redmine with demo data (redmine-seed). Variables come from .devcontainer/.env, a symlink to
+# tools/versions.env.
+name: redmine-extensions
+
+x-redmine-env: &redmine-env
+  REDMINE_DB_POSTGRES: db
+  REDMINE_DB_USERNAME: redmine
+  REDMINE_DB_PASSWORD: redmine
+  REDMINE_DB_DATABASE: redmine
+  # Development-only value; this Redmine never leaves your machine or CI.
+  REDMINE_SECRET_KEY_BASE: redmine-extensions-development-only-secret-key-base
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      # Host network for apt/npm during the build: some Docker bridge setups cut large downloads.
+      network: host
+      args:
+        NODE_VERSION: ${NODE_VERSION}
+        DEBIAN_RELEASE: ${DEBIAN_RELEASE}
+        PLAYWRIGHT_VERSION: ${PLAYWRIGHT_VERSION}
+        REDMINE_VERSION: ${REDMINE_VERSION}
+        USER_UID: ${USER_UID:-1000}
+        USER_GID: ${USER_GID:-1000}
+    image: redmine-extensions-dev:node${NODE_VERSION}-pw${PLAYWRIGHT_VERSION}
+    command: sleep infinity
+    init: true
+    volumes:
+      # :z relabels the mount for SELinux hosts (no effect elsewhere).
+      - ..:/workspace:z
+    environment:
+      REDMINE_URL: http://redmine:3000
+      REDMINE_ADMIN_LOGIN: admin
+      REDMINE_ADMIN_PASSWORD: admin
+      PLAYWRIGHT_VERSION: ${PLAYWRIGHT_VERSION}
+      IN_DEVCONTAINER: "1"
+    # Chromium crashes with Docker's default 64 MB /dev/shm.
+    shm_size: 2g
+    cpus: ${APP_CPUS:-6}
+    mem_limit: ${APP_MEM_LIMIT:-8g}
+    depends_on:
+      redmine-seed:
+        condition: service_completed_successfully
+
+  redmine:
+    image: redmine:${REDMINE_VERSION}
+    environment:
+      <<: *redmine-env
+    volumes:
+      - redmine-files:/usr/src/redmine/files
+    ports:
+      # From the host: http://localhost:3020 (admin / admin). From app: http://redmine:3000.
+      - "127.0.0.1:3020:3000"
+    healthcheck:
+      # The image has no curl.
+      test: ["CMD", "ruby", "-rnet/http", "-e",
+             "exit(Net::HTTP.get_response(URI('http://localhost:3000/login')).code == '200' ? 0 : 1)"]
+      interval: 5s
+      timeout: 5s
+      retries: 60
+      start_period: 120s
+    depends_on:
+      db:
+        condition: service_healthy
+
+  redmine-seed:
+    image: redmine:${REDMINE_VERSION}
+    command: ["rails", "runner", "/seed/seed.rb"]
+    environment:
+      <<: *redmine-env
+      # The redmine service already migrated the database.
+      REDMINE_NO_DB_MIGRATE: "1"
+    volumes:
+      - ../tools/seed:/seed:ro,z
+    restart: "no"
+    depends_on:
+      redmine:
+        condition: service_healthy
+
+  db:
+    image: postgres:${PG_VERSION}
+    environment:
+      POSTGRES_USER: redmine
+      POSTGRES_PASSWORD: redmine
+      POSTGRES_DB: redmine
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U redmine"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  redmine-files:
+  pgdata:
