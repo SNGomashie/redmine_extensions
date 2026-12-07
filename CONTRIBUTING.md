@@ -31,7 +31,13 @@ tools/check.sh --changed                     # before each commit
 tools/check.sh                               # everything
 npm run build                                # dist/chrome, dist/firefox, dist/chrome-e2e
 npm run watch                                # rebuild on change
+npm run package                              # zips for Chrome and Firefox in dist/ (release steps: docs/dev/release-checklist.md)
 ```
+
+The npm scripts behind `tools/check.sh`: `lint` (ESLint), `typecheck` (`tsc` over `src/`, `tests/` and
+`tools/*.mjs`), `i18n` (`tools/check-i18n.mjs`: missing and unused message keys), `test:unit` (Vitest),
+`build` (`tools/build.mjs`), `lint:ext` (`web-ext lint` on `dist/firefox`) and `test:e2e` (Playwright).
+Each step's log is in `tmp/check/<step>.log`.
 
 To try a build, load `dist/chrome` (chrome://extensions > "Load unpacked") or `dist/firefox`
 (about:debugging > "Load Temporary Add-on") in your own browser. Then add `http://localhost:3020` in the
@@ -71,6 +77,9 @@ and ids are prefixed `rb-`. Board-only URL parameters are prefixed `rb_`.
 
 **TypeScript.** Strict mode, no `any`, ESLint clean. Pure logic lives in modules without DOM or browser API access.
 File names are `kebab-case.ts`.
+`src/manifest.ts` is loaded by `tools/build.mjs` through Node's type stripping, so it uses erasable TypeScript only
+(no `enum`). Tools in `tools/*.mjs` carry JSDoc types (checked by `tsc`) and export their testable logic as pure
+functions.
 
 **Dependencies.** No runtime dependencies. New dev dependencies only after discussion. Exact versions; the lockfile
 is committed.
@@ -94,12 +103,42 @@ A change is ready when:
 2. a user-visible change is reachable from the normal UI;
 3. the docs it touches (README, `docs/dev/`, CHANGELOG "Unreleased") are updated in the same change.
 
-`main` only takes squash-merged pull requests with green checks.
+`main` only takes squash-merged pull requests with green checks. CI (`.github/workflows/ci.yml`) runs on every
+push and pull request:
+- **Versions**: reads `tools/versions.env` for the other jobs;
+- **Checks**: ShellCheck, then `tools/check.sh --only` for lint, typecheck, i18n, unit, build and weblint;
+- **E2E tests**: the Playwright tests against a stock Redmine started from `.devcontainer/docker-compose.yml`
+  (test results are uploaded when they fail);
+- **Workflow security (zizmor)**: an audit of the GitHub Actions workflows.
 
-**Workflow changes.** Pin every third-party action to a full commit SHA with a version comment
+`tests/unit/workflows.test.ts` checks the workflow rules below, so `tools/check.sh` catches most mistakes locally.
+
+**Workflow changes.** Pin every action (GitHub-owned ones too) to a full commit SHA with a version comment
 (`uses: owner/action@<sha> # vX.Y.Z`); Dependabot updates both. A new third-party action must also be added to the
-allow-list in `tools/github-settings.sh`. Give jobs the least `permissions` they need, and pass `${{ }}` values to
+allow-list in `tools/github-settings.sh`, and a renamed CI job to its required checks
+(`tests/unit/repository.test.ts` checks both). Give jobs the least `permissions` they need, and pass `${{ }}` values to
 `run:` scripts through `env:`, never inline.
+
+## Releases
+
+Steps: [docs/dev/release-checklist.md](docs/dev/release-checklist.md). In short: bump `version` in `package.json`,
+move the CHANGELOG "Unreleased" entries to a `[<version>]` section, merge that pull request, then push the tag
+`v<version>` on the squash-merge commit. Only repository admins can push `v*` tags.
+
+The tag starts `.github/workflows/release.yml`. It runs the full CI first. Then a read-only job checks that the tag
+is `v<package.json version>` and that `CHANGELOG.md` has a section for it (`tools/release-notes.sh`), and packages
+the zips with `tools/package.sh`. A separate job, which runs no repository or npm code, writes `SHA256SUMS`, attests
+build provenance and publishes a GitHub release with the zips, the checksums and the CHANGELOG section as notes. Check a downloaded zip with
+`sha256sum -c SHA256SUMS --ignore-missing` and
+`gh attestation verify <zip> --repo SNGomashie/redmine_extensions`.
+
+**Repository settings.** `tools/github-settings.sh` applies the GitHub settings (run it as a repository admin with
+the GitHub CLI): squash merges only, branches deleted after merge, Dependabot alerts and security updates, secret
+scanning, private vulnerability reporting, an Actions allow-list, and rulesets for `main` (pull requests with the CI
+checks) and `v*` tags. Security scans: CodeQL (`codeql.yml`) and OpenSSF Scorecard (`scorecard.yml`). While the repository is private, the Actions variable `PRIVATE_REPO=true` skips both and the release's
+provenance attestation (GitHub offers them on public repositories only); delete the variable when it goes public. Dependabot
+(`.github/dependabot.yml`) opens monthly updates for npm, GitHub Actions and the devcontainer images; it never bumps
+`@playwright/test`, which moves with the devcontainer image. The versions in `tools/versions.env` are bumped by hand.
 
 ## Commits
 

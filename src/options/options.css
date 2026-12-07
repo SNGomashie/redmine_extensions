@@ -1,0 +1,76 @@
+/* Options page. Close to Redmine's own forms (box, tabular). Extension classes are prefixed rb-. */
+body {
+  font-family: system-ui, sans-serif;
+  font-size: 0.875rem;
+  margin: 2rem;
+  max-width: 60rem;
+  color: #333;
+}
+
+h2 {
+  font-size: 1.1rem;
+  color: #555;
+  border-bottom: 1px solid #ddd;
+  padding-bottom: 0.25rem;
+}
+
+.box {
+  padding: 0.75rem 1rem;
+  background: #fcfcfc;
+  border: 1px solid #ddd;
+  border-radius: 3px;
+}
+
+.tabular p {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.tabular label {
+  font-weight: bold;
+}
+
+.info {
+  color: #777;
+  font-size: 0.8rem;
+}
+
+.rb-error {
+  color: #c00;
+  font-style: normal;
+}
+
+.rb-sites {
+  list-style: none;
+  margin: 0.5rem 0 0;
+  padding: 0;
+}
+
+.rb-sites li {
+  padding: 0.35rem 0;
+  border-top: 1px solid #eee;
+}
+
+.rb-site-url {
+  font-family: ui-monospace, monospace;
+}
+
+.rb-sites-empty {
+  color: #777;
+}
+
+.rb-key {
+  margin: 0.35rem 0 0 1rem;
+}
+
+.rb-key p,
+.rb-key form {
+  margin: 0.25rem 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}

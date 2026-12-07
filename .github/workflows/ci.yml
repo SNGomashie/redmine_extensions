@@ -1,0 +1,139 @@
+# The full gate on every push and pull request: the same tools/check.sh steps as the devcontainer, plus e2e tests
+# against a stock Redmine started from the devcontainer compose file. Versions come from tools/versions.env.
+name: CI
+
+on:
+  push:
+    # Every branch; tags run CI through the release workflow (workflow_call).
+    branches: ['**']
+  pull_request:
+  workflow_call:
+    outputs:
+      node-version:
+        description: NODE_VERSION from tools/versions.env (the release workflow builds with it).
+        value: ${{ jobs.versions.outputs.node-version }}
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  # The suffix keeps a run called from another workflow out of its caller's group.
+  group: ${{ github.workflow }}-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  versions:
+    name: Versions
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      node-version: ${{ steps.read.outputs.NODE_VERSION }}
+      playwright-version: ${{ steps.read.outputs.PLAYWRIGHT_VERSION }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: read
+        name: Read tools/versions.env
+        run: |
+          grep -E '^[A-Z_]+=[A-Za-z0-9._-]+$' tools/versions.env | tee -a "$GITHUB_OUTPUT"
+          for name in NODE_VERSION PLAYWRIGHT_VERSION; do
+            grep -Eq "^$name=[A-Za-z0-9._-]+$" tools/versions.env \
+              || { echo "::error::$name is missing or not a plain value in tools/versions.env"; exit 1; }
+          done
+
+  checks:
+    name: Checks
+    needs: versions
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ needs.versions.outputs.node-version }}
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+      - name: ShellCheck
+        run: shellcheck tools/*.sh .devcontainer/*.sh .githooks/*
+      - name: Lint
+        run: tools/check.sh --only lint
+      - name: Typecheck
+        run: tools/check.sh --only typecheck
+      - name: i18n
+        run: tools/check.sh --only i18n
+      - name: Unit tests
+        run: tools/check.sh --only unit
+      - name: Build
+        run: tools/check.sh --only build
+      - name: web-ext lint
+        run: tools/check.sh --only weblint
+
+  e2e:
+    name: E2E tests
+    needs: versions
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    env:
+      # The redmine service publishes 127.0.0.1:3020; /etc/hosts maps the name, so the e2e build's
+      # http://redmine/* host permission matches (Chrome ignores the port in match patterns).
+      REDMINE_URL: http://redmine:3020
+      PLAYWRIGHT_VERSION: ${{ needs.versions.outputs.playwright-version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ needs.versions.outputs.node-version }}
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Install Playwright Chromium
+        # The version in package.json; tools/check.sh fails if it differs from PLAYWRIGHT_VERSION.
+        run: npx --no-install playwright install --with-deps chromium
+      - name: Start Redmine
+        run: |
+          docker compose -f .devcontainer/docker-compose.yml up -d --wait --wait-timeout 600 db redmine
+          docker compose -f .devcontainer/docker-compose.yml run --rm -T redmine-seed
+          echo "127.0.0.1 redmine" | sudo tee -a /etc/hosts
+      - name: E2E tests
+        run: tools/check.sh --only e2e
+      - name: Redmine logs
+        if: failure()
+        run: docker compose -f .devcontainer/docker-compose.yml logs --no-color redmine redmine-seed | tail -n 300
+      - name: Upload test results
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: e2e-results
+          path: |
+            tmp/e2e-results
+            tmp/check
+          if-no-files-found: ignore
+          retention-days: 7
+
+  zizmor:
+    name: Workflow security (zizmor)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: zizmorcore/zizmor-action@1b4550e929643b8b26a62303c6bd64814271a4f1 # v0.9.2
+        with:
+          # Findings fail the job instead of going to code scanning (which needs security-events: write).
+          advanced-security: false
+          # A new zizmor release can add audits; bump it on purpose, not on every run.
+          version: 1.33.1

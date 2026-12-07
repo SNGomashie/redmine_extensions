@@ -1,0 +1,51 @@
+name: Bug report
+description: Something does not work as expected.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open a project's Kanban tab
+        2. ...
+    validations:
+      required: true
+  - type: input
+    id: extension-version
+    attributes:
+      label: Extension version
+      description: Shown on the browser's extensions page.
+      placeholder: "0.1.0"
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser, version and device
+      placeholder: "Firefox 150 on desktop / Chrome 150 on a tablet"
+    validations:
+      required: true
+  - type: input
+    id: redmine-version
+    attributes:
+      label: Redmine version
+      description: Shown in Administration > Information, or ask your Redmine administrator.
+      placeholder: "Redmine 7.0.4"
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or screenshots
+      description: >-
+        Errors from the browser console (on the Redmine page, and on the extension's service worker or background
+        page). Remove your API key and any private data first.
+      render: text

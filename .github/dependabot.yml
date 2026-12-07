@@ -1,0 +1,49 @@
+# Monthly dependency updates. Minor and patch updates come grouped in one pull request per ecosystem; major updates
+# come one by one. Commit prefixes follow the Conventional Commits rules of .githooks/commit-msg; short group names
+# keep the pull request titles (the squash commit headers) within 72 characters.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+    # Skip releases younger than a week: a compromised release is usually found and pulled within days.
+    cooldown:
+      default-days: 7
+    # @playwright/test moves with the devcontainer image, which bakes in its browsers (PLAYWRIGHT_VERSION).
+    ignore:
+      - dependency-name: "@playwright/test"
+    groups:
+      npm:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+    commit-message:
+      prefix: "build(deps)"
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    groups:
+      github-actions:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+    commit-message:
+      prefix: "ci(deps)"
+
+  # Only literal image tags are updated. The devcontainer images take their versions from tools/versions.env
+  # (build args and compose variables), which is bumped by hand.
+  - package-ecosystem: docker
+    directory: /.devcontainer
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    groups:
+      docker:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+    commit-message:
+      prefix: "build(deps)"

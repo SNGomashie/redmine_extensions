@@ -1,0 +1,102 @@
+{
+  "memberships": [
+    {
+      "id": 1,
+      "project": {
+        "id": 1,
+        "name": "Boards Demo"
+      },
+      "user": {
+        "id": 1,
+        "name": "Redmine Admin"
+      },
+      "roles": [
+        {
+          "id": 4,
+          "name": "Developer"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "project": {
+        "id": 1,
+        "name": "Boards Demo"
+      },
+      "user": {
+        "id": 5,
+        "name": "Alice Demo"
+      },
+      "roles": [
+        {
+          "id": 4,
+          "name": "Developer"
+        },
+        {
+          "id": 4,
+          "name": "Developer",
+          "inherited": true
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "project": {
+        "id": 1,
+        "name": "Boards Demo"
+      },
+      "user": {
+        "id": 6,
+        "name": "Bob Demo"
+      },
+      "roles": [
+        {
+          "id": 4,
+          "name": "Developer"
+        },
+        {
+          "id": 4,
+          "name": "Developer",
+          "inherited": true
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "project": {
+        "id": 1,
+        "name": "Boards Demo"
+      },
+      "group": {
+        "id": 8,
+        "name": "Team Blue"
+      },
+      "roles": [
+        {
+          "id": 4,
+          "name": "Developer"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "project": {
+        "id": 1,
+        "name": "Boards Demo"
+      },
+      "user": {
+        "id": 7,
+        "name": "Carol Demo"
+      },
+      "roles": [
+        {
+          "id": 5,
+          "name": "Reporter"
+        }
+      ]
+    }
+  ],
+  "total_count": 5,
+  "offset": 0,
+  "limit": 100
+}

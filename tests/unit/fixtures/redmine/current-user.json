@@ -1,0 +1,34 @@
+{
+  "user": {
+    "id": 5,
+    "login": "alice",
+    "admin": false,
+    "firstname": "Alice",
+    "lastname": "Demo",
+    "created_on": "2026-12-07T17:33:27Z",
+    "updated_on": "2026-12-07T17:33:27Z",
+    "last_login_on": "2026-12-07T18:40:30Z",
+    "passwd_changed_on": "2026-12-07T17:33:27Z",
+    "twofa_scheme": null,
+    "memberships": [
+      {
+        "id": 2,
+        "project": {
+          "id": 1,
+          "name": "Boards Demo"
+        },
+        "roles": [
+          {
+            "id": 4,
+            "name": "Developer"
+          },
+          {
+            "id": 4,
+            "name": "Developer",
+            "inherited": true
+          }
+        ]
+      }
+    ]
+  }
+}

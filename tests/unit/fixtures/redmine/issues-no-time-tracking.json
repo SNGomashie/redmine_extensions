@@ -1,0 +1,42 @@
+{
+  "issues": [
+    {
+      "id": 51,
+      "project": {
+        "id": 12,
+        "name": "No Time Fixture"
+      },
+      "tracker": {
+        "id": 1,
+        "name": "Bug"
+      },
+      "status": {
+        "id": 1,
+        "name": "New",
+        "is_closed": false
+      },
+      "priority": {
+        "id": 2,
+        "name": "Normal"
+      },
+      "author": {
+        "id": 1,
+        "name": "Redmine Admin"
+      },
+      "subject": "No time tracking",
+      "description": null,
+      "start_date": null,
+      "due_date": null,
+      "done_ratio": 0,
+      "is_private": false,
+      "estimated_hours": null,
+      "total_estimated_hours": null,
+      "created_on": "2026-12-07T18:40:23Z",
+      "updated_on": "2026-12-07T18:40:23Z",
+      "closed_on": null
+    }
+  ],
+  "total_count": 1,
+  "offset": 0,
+  "limit": 25
+}

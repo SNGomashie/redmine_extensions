@@ -1,0 +1,11 @@
+# zizmor configuration (the "Workflow security (zizmor)" CI job).
+rules:
+  # Every action, GitHub-owned ones included, is pinned to a full commit SHA (CONTRIBUTING "Workflow changes").
+  unpinned-uses:
+    config:
+      policies:
+        "*": hash-pin
+  # GitHub's "$/" self-repository syntax is newer than actionlint's support for it. Revisit when actionlint
+  # accepts it; until then the workspace-relative "./" form calls ci.yml from release.yml.
+  self-repository:
+    disable: true

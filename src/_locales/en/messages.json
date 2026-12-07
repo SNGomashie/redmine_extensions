@@ -1,0 +1,400 @@
+{
+  "ext_name": {
+    "message": "Boards for Redmine",
+    "description": "Extension name."
+  },
+  "ext_description": {
+    "message": "Kanban boards for Redmine, using only Redmine's REST API.",
+    "description": "Extension description in the browser's extension list."
+  },
+  "options_title": {
+    "message": "Boards for Redmine settings",
+    "description": "Heading of the options page."
+  },
+  "options_sites_heading": {
+    "message": "Redmine sites",
+    "description": "Heading of the site list on the options page."
+  },
+  "options_site_label": {
+    "message": "Redmine address",
+    "description": "Label of the field for a Redmine base URL"
+  },
+  "options_site_add": {
+    "message": "Add",
+    "description": "Button that adds a Redmine site."
+  },
+  "options_site_hint": {
+    "message": "The address you open Redmine at, for example https://redmine.example.com or https://example.com/redmine. The browser asks you to allow access to it.",
+    "description": "Help text under the Redmine address field."
+  },
+  "options_site_remove": {
+    "message": "Remove",
+    "description": "Button that removes a saved Redmine site."
+  },
+  "options_sites_empty": {
+    "message": "No Redmine site yet.",
+    "description": "Shown when no site is saved."
+  },
+  "options_error_url_invalid": {
+    "message": "Enter a full address, starting with https:// or http://.",
+    "description": "Error for an address that is not a URL."
+  },
+  "options_error_url_scheme": {
+    "message": "Only http:// and https:// addresses are supported.",
+    "description": "Error for a URL with another scheme."
+  },
+  "options_error_denied": {
+    "message": "Access to this site was not allowed, so it was not added.",
+    "description": "Error when the user denies the host permission."
+  },
+  "options_error_save": {
+    "message": "The site list could not be saved. Try again in a minute.",
+    "description": "Error when writing the site list to browser storage fails."
+  },
+  "options_key_status_label": {
+    "message": "API key:",
+    "description": "Label before the API key status of a site."
+  },
+  "options_key_status_none": {
+    "message": "Not set",
+    "description": "API key status: no key stored for the site."
+  },
+  "options_key_status_page": {
+    "message": "From Redmine ($LOGIN$)",
+    "description": "API key status: read from the Redmine page of the signed-in user.",
+    "placeholders": {
+      "login": {
+        "content": "$1",
+        "example": "alice"
+      }
+    }
+  },
+  "options_key_status_pasted": {
+    "message": "Pasted",
+    "description": "API key status: the user pasted the key."
+  },
+  "options_key_label": {
+    "message": "Paste a key",
+    "description": "Label of the password field for an API key"
+  },
+  "options_key_save": {
+    "message": "Save key",
+    "description": "Button that saves a pasted API key."
+  },
+  "options_key_test": {
+    "message": "Test connection",
+    "description": "Button that checks the stored API key against Redmine."
+  },
+  "options_key_forget": {
+    "message": "Forget key",
+    "description": "Button that deletes the stored API key."
+  },
+  "options_key_empty": {
+    "message": "Paste your API key first. Redmine shows it under My account, API access key.",
+    "description": "Error when Save key is pressed with an empty field."
+  },
+  "options_key_checking": {
+    "message": "Checking…",
+    "description": "Shown while the connection test runs."
+  },
+  "options_key_ok": {
+    "message": "Connected as $NAME$",
+    "description": "Connection test result: the key works.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Alice Demo"
+      }
+    }
+  },
+  "options_key_rejected": {
+    "message": "Key rejected",
+    "description": "Connection test result: Redmine answered 401."
+  },
+  "options_key_disabled": {
+    "message": "REST API is disabled on this Redmine",
+    "description": "Connection test result: Redmine answered 403."
+  },
+  "options_key_unreachable": {
+    "message": "Cannot reach $BASE$",
+    "description": "Connection test result: network error.",
+    "placeholders": {
+      "base": {
+        "content": "$1",
+        "example": "https://redmine.example.com"
+      }
+    }
+  },
+  "options_key_error": {
+    "message": "Unexpected answer from Redmine (HTTP $STATUS$)",
+    "description": "Connection test result: any other answer.",
+    "placeholders": {
+      "status": {
+        "content": "$1",
+        "example": "500"
+      }
+    }
+  },
+  "options_key_error_save": {
+    "message": "The key could not be saved. Try again in a minute.",
+    "description": "Error when writing the API key to browser storage fails."
+  },
+  "options_key_hint": {
+    "message": "Open Redmine while signed in and the extension reads your API key from My account by itself. Opening that page creates a key if you have none yet.",
+    "description": "Help text about the API key on the options page."
+  },
+  "kanban_tab": {
+    "message": "Kanban",
+    "description": "Project menu tab and page title of the board"
+  },
+  "kanban_loading": {
+    "message": "Loading the board…",
+    "description": "Shown while the board loads"
+  },
+  "kanban_no_api_key": {
+    "message": "No API key for this Redmine. Sign in to Redmine with the REST API enabled, or paste your key in the extension options.",
+    "description": "Board warning when no API key is stored for the site"
+  },
+  "kanban_open_options": {
+    "message": "Open the extension options",
+    "description": "Button in the No API key warning"
+  },
+  "kanban_load_error": {
+    "message": "The board could not be loaded: $ERROR$",
+    "description": "Board error flash; the substitution is the REST error text",
+    "placeholders": {
+      "error": {
+        "content": "$1",
+        "example": "GET /issues.json: HTTP 403"
+      }
+    }
+  },
+  "kanban_unexpected_error": {
+    "message": "unexpected error",
+    "description": "Error text when the failure is not a REST error"
+  },
+  "kanban_no_data": {
+    "message": "No data to display",
+    "description": "Board without any issue (Redmine's own wording)"
+  },
+  "kanban_unassigned": {
+    "message": "Unassigned",
+    "description": "Board lane of issues without an assignee"
+  },
+  "kanban_filters": {
+    "message": "Filters",
+    "description": "Legend of the board filter bar"
+  },
+  "kanban_filter_tracker": {
+    "message": "Tracker",
+    "description": "Label of the tracker filter"
+  },
+  "kanban_filter_version": {
+    "message": "Target version",
+    "description": "Label of the target version filter"
+  },
+  "kanban_filter_assignee": {
+    "message": "Assignee",
+    "description": "Label of the assignee filter"
+  },
+  "kanban_filter_all": {
+    "message": "All",
+    "description": "Filter option: no filter"
+  },
+  "kanban_filter_me": {
+    "message": "<< me >>",
+    "description": "Assignee filter option: the signed-in user and their groups"
+  },
+  "kanban_filter_apply": {
+    "message": "Apply",
+    "description": "Button that applies the board filters"
+  },
+  "kanban_filter_clear": {
+    "message": "Clear",
+    "description": "Link that removes the board filters"
+  },
+  "kanban_filter_closed": {
+    "message": "Closed issues",
+    "description": "Label of the filter that sets how far back closed issues go on the board"
+  },
+  "kanban_filter_closed_default": {
+    "message": "Default ($DAYS$ days)",
+    "description": "Closed issues filter option: the project's default window, in days",
+    "placeholders": {
+      "days": {
+        "content": "$1",
+        "example": "14"
+      }
+    }
+  },
+  "kanban_filter_closed_default_none": {
+    "message": "Default (none)",
+    "description": "Closed issues filter option: the project's default shows no closed issues"
+  },
+  "kanban_filter_closed_none": {
+    "message": "None",
+    "description": "Closed issues filter option: show no closed issues"
+  },
+  "kanban_filter_closed_7": {
+    "message": "Last 7 days",
+    "description": "Closed issues filter option"
+  },
+  "kanban_filter_closed_14": {
+    "message": "Last 14 days",
+    "description": "Closed issues filter option"
+  },
+  "kanban_filter_closed_30": {
+    "message": "Last 30 days",
+    "description": "Closed issues filter option"
+  },
+  "kanban_filter_closed_90": {
+    "message": "Last 90 days",
+    "description": "Closed issues filter option"
+  },
+  "kanban_filter_closed_365": {
+    "message": "Last 365 days",
+    "description": "Closed issues filter option"
+  },
+  "kanban_move_conflict": {
+    "message": "This issue was changed by someone else.",
+    "description": "Flash after a drop when the issue changed since the board loaded"
+  },
+  "kanban_move_reload": {
+    "message": "Reload the board.",
+    "description": "Link after the conflict message that reloads the board"
+  },
+  "kanban_move_not_accepted": {
+    "message": "Redmine did not accept this change (workflow or permissions).",
+    "description": "Flash when Redmine silently kept another status or assignee"
+  },
+  "kanban_move_forbidden": {
+    "message": "You are not allowed to make this change (workflow or field permissions).",
+    "description": "Flash when Redmine answers 403 to a move"
+  },
+  "kanban_move_not_found": {
+    "message": "This issue no longer exists, or you cannot see it any more.",
+    "description": "Flash when Redmine answers 404 to a move"
+  },
+  "kanban_move_network": {
+    "message": "The card could not be moved: Redmine could not be reached.",
+    "description": "Flash when a move fails on the network"
+  },
+  "kanban_move_failed": {
+    "message": "The card could not be moved.",
+    "description": "Flash when a move fails for another reason"
+  },
+  "kanban_move_unknown": {
+    "message": "The move was sent, but Redmine's answer was lost, so the board may be out of date.",
+    "description": "Flash when a move was sent but its result could not be read; followed by the reload link"
+  },
+  "kanban_popup_assignee": {
+    "message": "Assignee",
+    "description": "Card details popup: label of the assignee."
+  },
+  "kanban_popup_author": {
+    "message": "Author",
+    "description": "Card details popup: label of the author."
+  },
+  "kanban_popup_start_date": {
+    "message": "Start date",
+    "description": "Card details popup: label of the start date."
+  },
+  "kanban_popup_due_date": {
+    "message": "Due date",
+    "description": "Card details popup: label of the due date."
+  },
+  "kanban_popup_done_ratio": {
+    "message": "% Done",
+    "description": "Card details popup: label of the done ratio."
+  },
+  "kanban_popup_updated": {
+    "message": "Updated",
+    "description": "Card details popup: label of the last update time."
+  },
+  "kanban_popup_version": {
+    "message": "Target version",
+    "description": "Card details popup: label of the target version."
+  },
+  "kanban_popup_category": {
+    "message": "Category",
+    "description": "Card details popup: label of the issue category."
+  },
+  "kanban_popup_estimated_hours": {
+    "message": "Estimated time",
+    "description": "Card details popup: label of the estimated hours."
+  },
+  "kanban_popup_spent_hours": {
+    "message": "Spent time",
+    "description": "Card details popup: label of the spent hours."
+  },
+  "kanban_popup_hours": {
+    "message": "$HOURS$ h",
+    "description": "Card details popup: a number of hours.",
+    "placeholders": {
+      "hours": {
+        "content": "$1",
+        "example": "2.50"
+      }
+    }
+  },
+  "kanban_settings": {
+    "message": "Settings",
+    "description": "Board settings link and dialog title"
+  },
+  "kanban_settings_closed": {
+    "message": "Closed issues shown",
+    "description": "Label of the board settings select for the project's default closed-issue window"
+  },
+  "kanban_settings_columns": {
+    "message": "Statuses shown as board columns",
+    "description": "Legend of the status checkboxes in the board settings"
+  },
+  "kanban_settings_save": {
+    "message": "Save",
+    "description": "Board settings save button"
+  },
+  "kanban_settings_cancel": {
+    "message": "Cancel",
+    "description": "Board settings cancel button"
+  },
+  "kanban_settings_none_shown": {
+    "message": "Choose at least one status.",
+    "description": "Error when every status is unchecked in the board settings"
+  },
+  "kanban_settings_save_error": {
+    "message": "The board could not be updated. Try again or reload the page.",
+    "description": "Error when saving the board settings or re-loading the board failed"
+  },
+  "kanban_settings_move_up": {
+    "message": "Move $STATUS$ up",
+    "description": "Board settings: accessible name of the button that moves a status one column to the left",
+    "placeholders": {
+      "status": {
+        "content": "$1",
+        "example": "Resolved"
+      }
+    }
+  },
+  "kanban_settings_move_down": {
+    "message": "Move $STATUS$ down",
+    "description": "Board settings: accessible name of the button that moves a status one column to the right",
+    "placeholders": {
+      "status": {
+        "content": "$1",
+        "example": "Resolved"
+      }
+    }
+  },
+  "kanban_settings_up": {
+    "message": "Up",
+    "description": "Board settings: visible text of the Move up button when the page has no Redmine icons"
+  },
+  "kanban_settings_down": {
+    "message": "Down",
+    "description": "Board settings: visible text of the Move down button when the page has no Redmine icons"
+  },
+  "kanban_settings_redmine_order": {
+    "message": "Redmine order",
+    "description": "Board settings: button that resets the column order to Redmine's status order"
+  }
+}

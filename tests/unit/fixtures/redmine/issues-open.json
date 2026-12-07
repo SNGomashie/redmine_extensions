@@ -1,0 +1,1299 @@
+{
+  "issues": [
+    {
+      "id": 28,
+      "project": {
+        "id": 1,
+        "name": "Boards Demo"
+      },
+      "tracker": {
+        "id": 1,
+        "name": "Bug"
+      },
+      "status": {
+        "id": 4,
+        "name": "Feedback",
+        "is_closed": false
+      },
+      "priority": {
+        "id": 3,
+        "name": "High"
+      },
+      "author": {
+        "id": 5,
+        "name": "Alice Demo"
+      },
+      "assigned_to": {
+        "id": 5,
+        "name": "Alice Demo"
+      },
+      "category": {
+        "id": 3,
+        "name": "Docs"
+      },
+      "fixed_version": {
+        "id": 3,
+        "name": "Sprint 3"
+      },
+      "subject": "Velocity report",
+      "description": null,
+      "start_date": "2026-11-25",
+      "due_date": "2027-01-03",
+      "done_ratio": 50,
+      "is_private": false,
+      "estimated_hours": 3.0,
+      "total_estimated_hours": 3.0,
+      "spent_hours": 0.0,
+      "total_spent_hours": 0.0,
+      "created_on": "2026-12-07T17:33:27Z",
+      "updated_on": "2026-12-07T17:33:27Z",
+      "closed_on": null
+    },
+    {
+      "id": 27,
+      "project": {
+        "id": 1,
+        "name": "Boards Demo"
+      },
+      "tracker": {
+        "id": 3,
+        "name": "Support"
+      },
+      "status": {
+        "id": 3,
+        "name": "Resolved",
+        "is_closed": false
+      },
+      "priority": {
+        "id": 2,
+        "name": "Normal"
+      },
+      "author": {
+        "id": 1,
+        "name": "Redmine Admin"
+      },
+      "assigned_to": {
+        "id": 1,
+        "name": "Redmine Admin"
+      },
+      "category": {
+        "id": 2,
+        "name": "Backend"
+      },
+      "fixed_version": {
+        "id": 2,
+        "name": "Sprint 2"
+      },
+      "subject": "Search on board",
+      "description": "Search on board.\r\n\r\nDetails for the demo board: what to build and why.",
+      "start_date": "2026-11-26",
+      "due_date": null,
+      "done_ratio": 40,
+      "is_private": false,
+      "estimated_hours": 2.0,
+      "total_estimated_hours": 2.0,
+      "spent_hours": 0.0,
+      "total_spent_hours": 0.0,
+      "created_on": "2026-12-07T17:33:27Z",
+      "updated_on": "2026-12-07T17:33:27Z",
+      "closed_on": null
+    },
+    {
+      "id": 26,
+      "project": {
+        "id": 1,
+        "name": "Boards Demo"
+      },
+      "tracker": {
+        "id": 2,
+        "name": "Feature"
+      },
+      "status": {
+        "id": 2,
+        "name": "In Progress",
+        "is_closed": false
+      },
+      "priority": {
+        "id": 1,
+        "name": "Low"
+      },
+      "author": {
+        "id": 5,
+        "name": "Alice Demo"
+      },
+      "category": {
+        "id": 1,
+        "name": "Frontend"
+      },
+      "fixed_version": {
+        "id": 1,
+        "name": "Sprint 1"
+      },
+      "subject": "Board settings page",
+      "description": "Board settings page.\r\n\r\nDetails for the demo board: what to build and why.",
+      "start_date": "2026-11-27",
+      "due_date": "2026-12-05",
+      "done_ratio": 30,
+      "is_private": false,
+      "estimated_hours": 1.0,
+      "total_estimated_hours": 1.0,
+      "spent_hours": 0.0,
+      "total_spent_hours": 0.0,
+      "created_on": "2026-12-07T17:33:27Z",
+      "updated_on": "2026-12-07T17:33:27Z",
+      "closed_on": null
+    },
+    {
+      "id": 25,
+      "project": {
+        "id": 1,
+        "name": "Boards Demo"
+      },
+      "tracker": {
+        "id": 1,
+        "name": "Bug"
+      },
+      "status": {
+        "id": 1,
+        "name": "New",
+        "is_closed": false
+      },
+      "priority": {
+        "id": 5,
+        "name": "Immediate"
+      },
+      "author": {
+        "id": 1,
+        "name": "Redmine Admin"
+      },
+      "assigned_to": {
+        "id": 8,
+        "name": "Team Blue"
+      },
+      "subject": "Bulk move cards",
+      "description": null,
+      "start_date": "2026-11-23",
+      "due_date": "2026-12-31",
+      "done_ratio": 20,
+      "is_private": false,
+      "estimated_hours": null,
+      "total_estimated_hours": null,
+      "spent_hours": 1.5,
+      "total_spent_hours": 1.5,
+      "created_on": "2026-12-07T17:33:27Z",
+      "updated_on": "2026-12-07T17:33:27Z",
+      "closed_on": null
+    },
+    {
+      "id": 24,
+      "project": {
+        "id": 1,
+        "name": "Boards Demo"
+      },
+      "tracker": {
+        "id": 3,
+        "name": "Support"
+      },
+      "status": {
+        "id": 4,
+        "name": "Feedback",
+        "is_closed": false
+      },
+      "priority": {
+        "id": 4,
+        "name": "Urgent"
+      },
+      "author": {
+        "id": 5,
+        "name": "Alice Demo"
+      },
+      "assigned_to": {
+        "id": 6,
+        "name": "Bob Demo"
+      },
+      "category": {
+        "id": 3,
+        "name": "Docs"
+      },
+      "fixed_version": {
+        "id": 3,
+        "name": "Sprint 3"
+      },
+      "subject": "Sub-task progress",
+      "description": "Sub-task progress.\r\n\r\nDetails for the demo board: what to build and why.",
+      "start_date": "2026-11-24",
+      "due_date": "2026-12-30",
+      "done_ratio": 10,
+      "is_private": false,
+      "estimated_hours": 8.0,
+      "total_estimated_hours": 8.0,
+      "spent_hours": 0.0,
+      "total_spent_hours": 0.0,
+      "created_on": "2026-12-07T17:33:27Z",
+      "updated_on": "2026-12-07T17:33:27Z",
+      "closed_on": null
+    },
+    {
+      "id": 23,
+      "project": {
+        "id": 1,
+        "name": "Boards Demo"
+      },
+      "tracker": {
+        "id": 2,
+        "name": "Feature"
+      },
+      "status": {
+        "id": 3,
+        "name": "Resolved",
+        "is_closed": false
+      },
+      "priority": {
+        "id": 3,
+        "name": "High"
+      },
+      "author": {
+        "id": 1,
+        "name": "Redmine Admin"
+      },
+      "assigned_to": {
+        "id": 5,
+        "name": "Alice Demo"
+      },
+      "category": {
+        "id": 2,
+        "name": "Backend"
+      },
+      "fixed_version": {
+        "id": 2,
+        "name": "Sprint 2"
+      },
+      "subject": "Blocked flag",
+      "description": "Blocked flag.\r\n\r\nDetails for the demo board: what to build and why.",
+      "start_date": "2026-11-25",
+      "due_date": "2026-12-29",
+      "done_ratio": 0,
+      "is_private": false,
+      "estimated_hours": 5.0,
+      "total_estimated_hours": 5.0,
+      "spent_hours": 0.0,
+      "total_spent_hours": 0.0,
+      "created_on": "2026-12-07T17:33:27Z",
+      "updated_on": "2026-12-07T17:33:27Z",
+      "closed_on": null
+    },
+    {
+      "id": 22,
+      "project": {
+        "id": 1,
+        "name": "Boards Demo"
+      },
+      "tracker": {
+        "id": 1,
+        "name": "Bug"
+      },
+      "status": {
+        "id": 2,
+        "name": "In Progress",
+        "is_closed": false
+      },
+      "priority": {
+        "id": 2,
+        "name": "Normal"
+      },
+      "author": {
+        "id": 5,
+        "name": "Alice Demo"
+      },
+      "assigned_to": {
+        "id": 1,
+        "name": "Redmine Admin"
+      },
+      "category": {
+        "id": 1,
+        "name": "Frontend"
+      },
+      "fixed_version": {
+        "id": 1,
+        "name": "Sprint 1"
+      },
+      "subject": "Due date badges",
+      "description": null,
+      "start_date": "2026-11-26",
+      "due_date": null,
+      "done_ratio": 100,
+      "is_private": false,
+      "estimated_hours": 3.0,
+      "total_estimated_hours": 3.0,
+      "spent_hours": 0.0,
+      "total_spent_hours": 0.0,
+      "created_on": "2026-12-07T17:33:27Z",
+      "updated_on": "2026-12-07T17:33:27Z",
+      "closed_on": null
+    },
+    {
+      "id": 21,
+      "project": {
+        "id": 1,
+        "name": "Boards Demo"
+      },
+      "tracker": {
+        "id": 3,
+        "name": "Support"
+      },
+      "status": {
+        "id": 1,
+        "name": "New",
+        "is_closed": false
+      },
+      "priority": {
+        "id": 1,
+        "name": "Low"
+      },
+      "author": {
+        "id": 1,
+        "name": "Redmine Admin"
+      },
+      "subject": "Avatar on cards",
+      "description": "Avatar on cards.\r\n\r\nDetails for the demo board: what to build and why.",
+      "start_date": "2026-11-27",
+      "due_date": "2026-12-05",
+      "done_ratio": 90,
+      "is_private": false,
+      "estimated_hours": 2.0,
+      "total_estimated_hours": 2.0,
+      "spent_hours": 1.5,
+      "total_spent_hours": 1.5,
+      "created_on": "2026-12-07T17:33:27Z",
+      "updated_on": "2026-12-07T17:33:27Z",
+      "closed_on": null
+    },
+    {
+      "id": 20,
+      "project": {
+        "id": 1,
+        "name": "Boards Demo"
+      },
+      "tracker": {
+        "id": 2,
+        "name": "Feature"
+      },
+      "status": {
+        "id": 4,
+        "name": "Feedback",
+        "is_closed": false
+      },
+      "priority": {
+        "id": 5,
+        "name": "Immediate"
+      },
+      "author": {
+        "id": 5,
+        "name": "Alice Demo"
+      },
+      "assigned_to": {
+        "id": 8,
+        "name": "Team Blue"
+      },
+      "category": {
+        "id": 3,
+        "name": "Docs"
+      },
+      "fixed_version": {
+        "id": 3,
+        "name": "Sprint 3"
+      },
+      "subject": "Column collapse",
+      "description": "Column collapse.\r\n\r\nDetails for the demo board: what to build and why.",
+      "start_date": "2026-11-23",
+      "due_date": "2026-12-26",
+      "done_ratio": 80,
+      "is_private": false,
+      "estimated_hours": 1.0,
+      "total_estimated_hours": 1.0,
+      "spent_hours": 0.0,
+      "total_spent_hours": 0.0,
+      "created_on": "2026-12-07T17:33:27Z",
+      "updated_on": "2026-12-07T17:33:27Z",
+      "closed_on": null
+    },
+    {
+      "id": 19,
+      "project": {
+        "id": 1,
+        "name": "Boards Demo"
+      },
+      "tracker": {
+        "id": 1,
+        "name": "Bug"
+      },
+      "status": {
+        "id": 3,
+        "name": "Resolved",
+        "is_closed": false
+      },
+      "priority": {
+        "id": 4,
+        "name": "Urgent"
+      },
+      "author": {
+        "id": 1,
+        "name": "Redmine Admin"
+      },
+      "assigned_to": {
+        "id": 6,
+        "name": "Bob Demo"
+      },
+      "category": {
+        "id": 2,
+        "name": "Backend"
+      },
+      "fixed_version": {
+        "id": 2,
+        "name": "Sprint 2"
+      },
+      "subject": "Board permissions",
+      "description": null,
+      "start_date": "2026-11-24",
+      "due_date": "2026-12-25",
+      "done_ratio": 70,
+      "is_private": false,
+      "estimated_hours": null,
+      "total_estimated_hours": null,
+      "spent_hours": 0.0,
+      "total_spent_hours": 0.0,
+      "created_on": "2026-12-07T17:33:27Z",
+      "updated_on": "2026-12-07T17:33:27Z",
+      "closed_on": null
+    },
+    {
+      "id": 18,
+      "project": {
+        "id": 1,
+        "name": "Boards Demo"
+      },
+      "tracker": {
+        "id": 3,
+        "name": "Support"
+      },
+      "status": {
+        "id": 2,
+        "name": "In Progress",
+        "is_closed": false
+      },
+      "priority": {
+        "id": 3,
+        "name": "High"
+      },
+      "author": {
+        "id": 5,
+        "name": "Alice Demo"
+      },
+      "assigned_to": {
+        "id": 5,
+        "name": "Alice Demo"
+      },
+      "category": {
+        "id": 1,
+        "name": "Frontend"
+      },
+      "fixed_version": {
+        "id": 1,
+        "name": "Sprint 1"
+      },
+      "subject": "Email on column change",
+      "description": "Email on column change.\r\n\r\nDetails for the demo board: what to build and why.",
+      "start_date": "2026-11-25",
+      "due_date": "2026-12-24",
+      "done_ratio": 60,
+      "is_private": false,
+      "estimated_hours": 8.0,
+      "total_estimated_hours": 8.0,
+      "spent_hours": 0.0,
+      "total_spent_hours": 0.0,
+      "created_on": "2026-12-07T17:33:27Z",
+      "updated_on": "2026-12-07T17:33:27Z",
+      "closed_on": null
+    },
+    {
+      "id": 17,
+      "project": {
+        "id": 1,
+        "name": "Boards Demo"
+      },
+      "tracker": {
+        "id": 2,
+        "name": "Feature"
+      },
+      "status": {
+        "id": 1,
+        "name": "New",
+        "is_closed": false
+      },
+      "priority": {
+        "id": 2,
+        "name": "Normal"
+      },
+      "author": {
+        "id": 1,
+        "name": "Redmine Admin"
+      },
+      "assigned_to": {
+        "id": 1,
+        "name": "Redmine Admin"
+      },
+      "subject": "Backlog ordering",
+      "description": "Backlog ordering.\r\n\r\nDetails for the demo board: what to build and why.",
+      "start_date": "2026-11-26",
+      "due_date": null,
+      "done_ratio": 50,
+      "is_private": false,
+      "estimated_hours": 5.0,
+      "total_estimated_hours": 5.0,
+      "spent_hours": 1.5,
+      "total_spent_hours": 1.5,
+      "created_on": "2026-12-07T17:33:27Z",
+      "updated_on": "2026-12-07T17:33:27Z",
+      "closed_on": null
+    },
+    {
+      "id": 16,
+      "project": {
+        "id": 1,
+        "name": "Boards Demo"
+      },
+      "tracker": {
+        "id": 1,
+        "name": "Bug"
+      },
+      "status": {
+        "id": 4,
+        "name": "Feedback",
+        "is_closed": false
+      },
+      "priority": {
+        "id": 1,
+        "name": "Low"
+      },
+      "author": {
+        "id": 5,
+        "name": "Alice Demo"
+      },
+      "category": {
+        "id": 3,
+        "name": "Docs"
+      },
+      "fixed_version": {
+        "id": 3,
+        "name": "Sprint 3"
+      },
+      "subject": "Drag between sprints",
+      "description": null,
+      "start_date": "2026-11-27",
+      "due_date": "2026-12-05",
+      "done_ratio": 40,
+      "is_private": false,
+      "estimated_hours": 3.0,
+      "total_estimated_hours": 3.0,
+      "spent_hours": 0.0,
+      "total_spent_hours": 0.0,
+      "created_on": "2026-12-07T17:33:27Z",
+      "updated_on": "2026-12-07T17:33:27Z",
+      "closed_on": null
+    },
+    {
+      "id": 15,
+      "project": {
+        "id": 1,
+        "name": "Boards Demo"
+      },
+      "tracker": {
+        "id": 3,
+        "name": "Support"
+      },
+      "status": {
+        "id": 3,
+        "name": "Resolved",
+        "is_closed": false
+      },
+      "priority": {
+        "id": 5,
+        "name": "Immediate"
+      },
+      "author": {
+        "id": 1,
+        "name": "Redmine Admin"
+      },
+      "assigned_to": {
+        "id": 8,
+        "name": "Team Blue"
+      },
+      "category": {
+        "id": 2,
+        "name": "Backend"
+      },
+      "fixed_version": {
+        "id": 2,
+        "name": "Sprint 2"
+      },
+      "subject": "Story points field",
+      "description": "Story points field.\r\n\r\nDetails for the demo board: what to build and why.",
+      "start_date": "2026-11-23",
+      "due_date": "2026-12-21",
+      "done_ratio": 30,
+      "is_private": false,
+      "estimated_hours": 2.0,
+      "total_estimated_hours": 2.0,
+      "spent_hours": 0.0,
+      "total_spent_hours": 0.0,
+      "created_on": "2026-12-07T17:33:27Z",
+      "updated_on": "2026-12-07T17:33:27Z",
+      "closed_on": null
+    },
+    {
+      "id": 14,
+      "project": {
+        "id": 1,
+        "name": "Boards Demo"
+      },
+      "tracker": {
+        "id": 2,
+        "name": "Feature"
+      },
+      "status": {
+        "id": 2,
+        "name": "In Progress",
+        "is_closed": false
+      },
+      "priority": {
+        "id": 4,
+        "name": "Urgent"
+      },
+      "author": {
+        "id": 5,
+        "name": "Alice Demo"
+      },
+      "assigned_to": {
+        "id": 6,
+        "name": "Bob Demo"
+      },
+      "category": {
+        "id": 1,
+        "name": "Frontend"
+      },
+      "fixed_version": {
+        "id": 1,
+        "name": "Sprint 1"
+      },
+      "subject": "Mobile layout",
+      "description": "Mobile layout.\r\n\r\nDetails for the demo board: what to build and why.",
+      "start_date": "2026-11-24",
+      "due_date": "2026-12-20",
+      "done_ratio": 20,
+      "is_private": false,
+      "estimated_hours": 1.0,
+      "total_estimated_hours": 1.0,
+      "spent_hours": 0.0,
+      "total_spent_hours": 0.0,
+      "created_on": "2026-12-07T17:33:27Z",
+      "updated_on": "2026-12-07T17:33:27Z",
+      "closed_on": null
+    },
+    {
+      "id": 13,
+      "project": {
+        "id": 1,
+        "name": "Boards Demo"
+      },
+      "tracker": {
+        "id": 1,
+        "name": "Bug"
+      },
+      "status": {
+        "id": 1,
+        "name": "New",
+        "is_closed": false
+      },
+      "priority": {
+        "id": 3,
+        "name": "High"
+      },
+      "author": {
+        "id": 1,
+        "name": "Redmine Admin"
+      },
+      "assigned_to": {
+        "id": 5,
+        "name": "Alice Demo"
+      },
+      "subject": "REST API for boards",
+      "description": null,
+      "start_date": "2026-11-25",
+      "due_date": "2026-12-19",
+      "done_ratio": 10,
+      "is_private": false,
+      "estimated_hours": null,
+      "total_estimated_hours": null,
+      "spent_hours": 1.5,
+      "total_spent_hours": 1.5,
+      "created_on": "2026-12-07T17:33:27Z",
+      "updated_on": "2026-12-07T17:33:27Z",
+      "closed_on": null
+    },
+    {
+      "id": 12,
+      "project": {
+        "id": 1,
+        "name": "Boards Demo"
+      },
+      "tracker": {
+        "id": 3,
+        "name": "Support"
+      },
+      "status": {
+        "id": 4,
+        "name": "Feedback",
+        "is_closed": false
+      },
+      "priority": {
+        "id": 2,
+        "name": "Normal"
+      },
+      "author": {
+        "id": 5,
+        "name": "Alice Demo"
+      },
+      "assigned_to": {
+        "id": 1,
+        "name": "Redmine Admin"
+      },
+      "category": {
+        "id": 3,
+        "name": "Docs"
+      },
+      "fixed_version": {
+        "id": 3,
+        "name": "Sprint 3"
+      },
+      "subject": "Board filters",
+      "description": "Board filters.\r\n\r\nDetails for the demo board: what to build and why.",
+      "start_date": "2026-11-26",
+      "due_date": null,
+      "done_ratio": 0,
+      "is_private": false,
+      "estimated_hours": 8.0,
+      "total_estimated_hours": 8.0,
+      "spent_hours": 0.0,
+      "total_spent_hours": 0.0,
+      "created_on": "2026-12-07T17:33:27Z",
+      "updated_on": "2026-12-07T17:33:27Z",
+      "closed_on": null
+    },
+    {
+      "id": 11,
+      "project": {
+        "id": 1,
+        "name": "Boards Demo"
+      },
+      "tracker": {
+        "id": 2,
+        "name": "Feature"
+      },
+      "status": {
+        "id": 3,
+        "name": "Resolved",
+        "is_closed": false
+      },
+      "priority": {
+        "id": 1,
+        "name": "Low"
+      },
+      "author": {
+        "id": 1,
+        "name": "Redmine Admin"
+      },
+      "category": {
+        "id": 2,
+        "name": "Backend"
+      },
+      "fixed_version": {
+        "id": 2,
+        "name": "Sprint 2"
+      },
+      "subject": "Archive done column",
+      "description": "Archive done column.\r\n\r\nDetails for the demo board: what to build and why.",
+      "start_date": "2026-11-27",
+      "due_date": "2026-12-05",
+      "done_ratio": 100,
+      "is_private": false,
+      "estimated_hours": 5.0,
+      "total_estimated_hours": 5.0,
+      "spent_hours": 0.0,
+      "total_spent_hours": 0.0,
+      "created_on": "2026-12-07T17:33:27Z",
+      "updated_on": "2026-12-07T17:33:27Z",
+      "closed_on": null
+    },
+    {
+      "id": 10,
+      "project": {
+        "id": 1,
+        "name": "Boards Demo"
+      },
+      "tracker": {
+        "id": 1,
+        "name": "Bug"
+      },
+      "status": {
+        "id": 2,
+        "name": "In Progress",
+        "is_closed": false
+      },
+      "priority": {
+        "id": 5,
+        "name": "Immediate"
+      },
+      "author": {
+        "id": 5,
+        "name": "Alice Demo"
+      },
+      "assigned_to": {
+        "id": 8,
+        "name": "Team Blue"
+      },
+      "category": {
+        "id": 1,
+        "name": "Frontend"
+      },
+      "fixed_version": {
+        "id": 1,
+        "name": "Sprint 1"
+      },
+      "subject": "Card quick edit",
+      "description": null,
+      "start_date": "2026-11-23",
+      "due_date": "2026-12-16",
+      "done_ratio": 90,
+      "is_private": false,
+      "estimated_hours": 3.0,
+      "total_estimated_hours": 3.0,
+      "spent_hours": 0.0,
+      "total_spent_hours": 0.0,
+      "created_on": "2026-12-07T17:33:27Z",
+      "updated_on": "2026-12-07T17:33:27Z",
+      "closed_on": null
+    },
+    {
+      "id": 9,
+      "project": {
+        "id": 1,
+        "name": "Boards Demo"
+      },
+      "tracker": {
+        "id": 3,
+        "name": "Support"
+      },
+      "status": {
+        "id": 1,
+        "name": "New",
+        "is_closed": false
+      },
+      "priority": {
+        "id": 4,
+        "name": "Urgent"
+      },
+      "author": {
+        "id": 1,
+        "name": "Redmine Admin"
+      },
+      "assigned_to": {
+        "id": 6,
+        "name": "Bob Demo"
+      },
+      "subject": "Keyboard shortcuts",
+      "description": "Keyboard shortcuts.\r\n\r\nDetails for the demo board: what to build and why.",
+      "start_date": "2026-11-24",
+      "due_date": "2026-12-15",
+      "done_ratio": 80,
+      "is_private": false,
+      "estimated_hours": 2.0,
+      "total_estimated_hours": 2.0,
+      "spent_hours": 1.5,
+      "total_spent_hours": 1.5,
+      "created_on": "2026-12-07T17:33:27Z",
+      "updated_on": "2026-12-07T17:33:27Z",
+      "closed_on": null
+    },
+    {
+      "id": 8,
+      "project": {
+        "id": 1,
+        "name": "Boards Demo"
+      },
+      "tracker": {
+        "id": 2,
+        "name": "Feature"
+      },
+      "status": {
+        "id": 4,
+        "name": "Feedback",
+        "is_closed": false
+      },
+      "priority": {
+        "id": 3,
+        "name": "High"
+      },
+      "author": {
+        "id": 5,
+        "name": "Alice Demo"
+      },
+      "assigned_to": {
+        "id": 5,
+        "name": "Alice Demo"
+      },
+      "category": {
+        "id": 3,
+        "name": "Docs"
+      },
+      "fixed_version": {
+        "id": 3,
+        "name": "Sprint 3"
+      },
+      "subject": "Sprint planning view",
+      "description": "Sprint planning view.\r\n\r\nDetails for the demo board: what to build and why.",
+      "start_date": "2026-11-25",
+      "due_date": "2026-12-14",
+      "done_ratio": 70,
+      "is_private": false,
+      "estimated_hours": 1.0,
+      "total_estimated_hours": 1.0,
+      "spent_hours": 0.0,
+      "total_spent_hours": 0.0,
+      "created_on": "2026-12-07T17:33:27Z",
+      "updated_on": "2026-12-07T17:33:27Z",
+      "closed_on": null
+    },
+    {
+      "id": 7,
+      "project": {
+        "id": 1,
+        "name": "Boards Demo"
+      },
+      "tracker": {
+        "id": 1,
+        "name": "Bug"
+      },
+      "status": {
+        "id": 3,
+        "name": "Resolved",
+        "is_closed": false
+      },
+      "priority": {
+        "id": 2,
+        "name": "Normal"
+      },
+      "author": {
+        "id": 1,
+        "name": "Redmine Admin"
+      },
+      "assigned_to": {
+        "id": 1,
+        "name": "Redmine Admin"
+      },
+      "category": {
+        "id": 2,
+        "name": "Backend"
+      },
+      "fixed_version": {
+        "id": 2,
+        "name": "Sprint 2"
+      },
+      "subject": "Burndown chart",
+      "description": null,
+      "start_date": "2026-11-26",
+      "due_date": null,
+      "done_ratio": 60,
+      "is_private": false,
+      "estimated_hours": null,
+      "total_estimated_hours": null,
+      "spent_hours": 0.0,
+      "total_spent_hours": 0.0,
+      "created_on": "2026-12-07T17:33:27Z",
+      "updated_on": "2026-12-07T17:33:27Z",
+      "closed_on": null
+    },
+    {
+      "id": 6,
+      "project": {
+        "id": 1,
+        "name": "Boards Demo"
+      },
+      "tracker": {
+        "id": 3,
+        "name": "Support"
+      },
+      "status": {
+        "id": 2,
+        "name": "In Progress",
+        "is_closed": false
+      },
+      "priority": {
+        "id": 1,
+        "name": "Low"
+      },
+      "author": {
+        "id": 5,
+        "name": "Alice Demo"
+      },
+      "category": {
+        "id": 1,
+        "name": "Frontend"
+      },
+      "fixed_version": {
+        "id": 1,
+        "name": "Sprint 1"
+      },
+      "subject": "WIP limit warning",
+      "description": "WIP limit warning.\r\n\r\nDetails for the demo board: what to build and why.",
+      "start_date": "2026-11-27",
+      "due_date": "2026-12-05",
+      "done_ratio": 50,
+      "is_private": false,
+      "estimated_hours": 8.0,
+      "total_estimated_hours": 8.0,
+      "spent_hours": 0.0,
+      "total_spent_hours": 0.0,
+      "created_on": "2026-12-07T17:33:27Z",
+      "updated_on": "2026-12-07T17:33:27Z",
+      "closed_on": null
+    },
+    {
+      "id": 5,
+      "project": {
+        "id": 1,
+        "name": "Boards Demo"
+      },
+      "tracker": {
+        "id": 2,
+        "name": "Feature"
+      },
+      "status": {
+        "id": 1,
+        "name": "New",
+        "is_closed": false
+      },
+      "priority": {
+        "id": 5,
+        "name": "Immediate"
+      },
+      "author": {
+        "id": 1,
+        "name": "Redmine Admin"
+      },
+      "assigned_to": {
+        "id": 8,
+        "name": "Team Blue"
+      },
+      "subject": "Swimlanes by assignee",
+      "description": "Swimlanes by assignee.\r\n\r\nDetails for the demo board: what to build and why.",
+      "start_date": "2026-11-23",
+      "due_date": "2026-12-11",
+      "done_ratio": 40,
+      "is_private": false,
+      "estimated_hours": 5.0,
+      "total_estimated_hours": 5.0,
+      "spent_hours": 1.5,
+      "total_spent_hours": 1.5,
+      "created_on": "2026-12-07T17:33:27Z",
+      "updated_on": "2026-12-07T17:33:27Z",
+      "closed_on": null
+    },
+    {
+      "id": 4,
+      "project": {
+        "id": 1,
+        "name": "Boards Demo"
+      },
+      "tracker": {
+        "id": 1,
+        "name": "Bug"
+      },
+      "status": {
+        "id": 4,
+        "name": "Feedback",
+        "is_closed": false
+      },
+      "priority": {
+        "id": 4,
+        "name": "Urgent"
+      },
+      "author": {
+        "id": 5,
+        "name": "Alice Demo"
+      },
+      "assigned_to": {
+        "id": 6,
+        "name": "Bob Demo"
+      },
+      "category": {
+        "id": 3,
+        "name": "Docs"
+      },
+      "fixed_version": {
+        "id": 3,
+        "name": "Sprint 3"
+      },
+      "subject": "Add card colors",
+      "description": null,
+      "start_date": "2026-11-24",
+      "due_date": "2026-12-10",
+      "done_ratio": 30,
+      "is_private": false,
+      "estimated_hours": 3.0,
+      "total_estimated_hours": 3.0,
+      "spent_hours": 0.0,
+      "total_spent_hours": 0.0,
+      "created_on": "2026-12-07T17:33:27Z",
+      "updated_on": "2026-12-07T17:33:27Z",
+      "closed_on": null
+    },
+    {
+      "id": 3,
+      "project": {
+        "id": 1,
+        "name": "Boards Demo"
+      },
+      "tracker": {
+        "id": 3,
+        "name": "Support"
+      },
+      "status": {
+        "id": 3,
+        "name": "Resolved",
+        "is_closed": false
+      },
+      "priority": {
+        "id": 3,
+        "name": "High"
+      },
+      "author": {
+        "id": 1,
+        "name": "Redmine Admin"
+      },
+      "assigned_to": {
+        "id": 5,
+        "name": "Alice Demo"
+      },
+      "category": {
+        "id": 2,
+        "name": "Backend"
+      },
+      "fixed_version": {
+        "id": 2,
+        "name": "Sprint 2"
+      },
+      "subject": "Fix timezone in due dates",
+      "description": "Fix timezone in due dates.\r\n\r\nDetails for the demo board: what to build and why.",
+      "start_date": "2026-11-25",
+      "due_date": "2026-12-09",
+      "done_ratio": 20,
+      "is_private": false,
+      "estimated_hours": 2.0,
+      "total_estimated_hours": 2.0,
+      "spent_hours": 0.0,
+      "total_spent_hours": 0.0,
+      "created_on": "2026-12-07T17:33:27Z",
+      "updated_on": "2026-12-07T17:33:27Z",
+      "closed_on": null
+    },
+    {
+      "id": 2,
+      "project": {
+        "id": 1,
+        "name": "Boards Demo"
+      },
+      "tracker": {
+        "id": 2,
+        "name": "Feature"
+      },
+      "status": {
+        "id": 2,
+        "name": "In Progress",
+        "is_closed": false
+      },
+      "priority": {
+        "id": 2,
+        "name": "Normal"
+      },
+      "author": {
+        "id": 5,
+        "name": "Alice Demo"
+      },
+      "assigned_to": {
+        "id": 1,
+        "name": "Redmine Admin"
+      },
+      "category": {
+        "id": 1,
+        "name": "Frontend"
+      },
+      "fixed_version": {
+        "id": 1,
+        "name": "Sprint 1"
+      },
+      "subject": "Export board as CSV",
+      "description": "Export board as CSV.\r\n\r\nDetails for the demo board: what to build and why.",
+      "start_date": "2026-11-26",
+      "due_date": null,
+      "done_ratio": 10,
+      "is_private": false,
+      "estimated_hours": 1.0,
+      "total_estimated_hours": 1.0,
+      "spent_hours": 0.0,
+      "total_spent_hours": 0.0,
+      "created_on": "2026-12-07T17:33:27Z",
+      "updated_on": "2026-12-07T17:33:27Z",
+      "closed_on": null
+    },
+    {
+      "id": 1,
+      "project": {
+        "id": 1,
+        "name": "Boards Demo"
+      },
+      "tracker": {
+        "id": 1,
+        "name": "Bug"
+      },
+      "status": {
+        "id": 1,
+        "name": "New",
+        "is_closed": false
+      },
+      "priority": {
+        "id": 1,
+        "name": "Low"
+      },
+      "author": {
+        "id": 1,
+        "name": "Redmine Admin"
+      },
+      "subject": "Login page redesign",
+      "description": null,
+      "start_date": "2026-11-27",
+      "due_date": "2026-12-05",
+      "done_ratio": 0,
+      "is_private": false,
+      "estimated_hours": null,
+      "total_estimated_hours": null,
+      "spent_hours": 1.5,
+      "total_spent_hours": 1.5,
+      "created_on": "2026-12-07T17:33:27Z",
+      "updated_on": "2026-12-07T17:33:27Z",
+      "closed_on": null
+    }
+  ],
+  "total_count": 28,
+  "offset": 0,
+  "limit": 100
+}

@@ -1,0 +1,109 @@
+/* Styles injected by the content script. Extension classes are prefixed rb-. */
+
+/* Board route: Redmine's issue list stays hidden until the board replaces it (set at document_start). */
+html[data-rb-hide="content"] #content {
+  display: none !important;
+}
+
+/* The board takes the place of Redmine's #content: same box (see Redmine's application.css). */
+html[data-rb-ext] #rb-kanban {
+  flex-grow: 1;
+  background-color: var(--oc-white, #fff);
+  margin: 0;
+  padding: 18px 20px 10px;
+  overflow-x: auto;
+}
+
+/* Board table (ported from the redmine_boards plugin). Status columns keep a minimum width; the board scrolls
+   horizontally instead. */
+#rb-kanban table.rb-kanban { width: auto; min-width: 100%; table-layout: fixed; }
+/* Avatar-only assignee column: box-sizing keeps it at 36px with its 6px padding. */
+#rb-kanban table.rb-kanban th.rb-corner,
+#rb-kanban table.rb-kanban th.rb-lane { box-sizing: border-box; width: 36px; min-width: 36px; max-width: 36px;
+  padding: 6px; text-align: center; vertical-align: top; }
+#rb-kanban table.rb-kanban th.rb-column { width: auto; min-width: 200px; white-space: nowrap; overflow: hidden;
+  text-overflow: ellipsis; }
+#rb-kanban table.rb-kanban td.rb-cell { vertical-align: top; padding: 4px; text-align: left; white-space: normal;
+  height: 40px; }
+@media screen and (max-width: 599px) {
+  #rb-kanban table.rb-kanban th.rb-column { min-width: 160px; }
+}
+
+/* 24px initials circle; a dashed empty circle for the Unassigned lane. */
+#rb-kanban .rb-avatar { display: inline-block; box-sizing: border-box; width: 24px; height: 24px; line-height: 24px;
+  border-radius: 50%; vertical-align: middle; text-align: center; font-size: 10px; font-weight: bold; color: #fff;
+  background-color: #628db6; overflow: hidden; }
+#rb-kanban .rb-avatar.rb-avatar-unassigned { background: transparent; border: 1px dashed #959595; }
+#rb-kanban .rb-avatar.rb-avatar-c0 { background-color: #628db6; }
+#rb-kanban .rb-avatar.rb-avatar-c1 { background-color: #3e8e5e; }
+#rb-kanban .rb-avatar.rb-avatar-c2 { background-color: #b05a3c; }
+#rb-kanban .rb-avatar.rb-avatar-c3 { background-color: #7b5ea7; }
+#rb-kanban .rb-avatar.rb-avatar-c4 { background-color: #a0702a; }
+#rb-kanban .rb-avatar.rb-avatar-c5 { background-color: #2f7f8f; }
+#rb-kanban .rb-avatar.rb-avatar-c6 { background-color: #a5466f; }
+#rb-kanban .rb-avatar.rb-avatar-c7 { background-color: #5b6770; }
+
+/* Cards. Redmine's priority-* classes let themes color them. */
+#rb-kanban .rb-card { background: #fff; border: 1px solid #d7d7d7; border-radius: 3px; padding: 4px 6px;
+  margin-bottom: 4px; }
+#rb-kanban .rb-card:last-child { margin-bottom: 0; }
+#rb-kanban .rb-card-header { font-size: 0.9em; color: #666; }
+#rb-kanban .rb-card-subject { margin: 2px 0; overflow-wrap: anywhere; }
+#rb-kanban .rb-card-priority { font-size: 0.9em; color: #888; }
+
+/* Drag and drop. The helper is a fixed-position copy of the card inside #rb-kanban, so card styles apply. */
+/* No touch callout (link preview) on a long press: it starts a touch drag. Swipes still scroll (no touch-action). */
+#rb-kanban .rb-card[data-editable="true"] { cursor: move; user-select: none; -webkit-user-select: none;
+  -webkit-touch-callout: none; }
+#rb-kanban .rb-card.rb-dragging { opacity: 0.4; }
+#rb-kanban .rb-card.rb-card-helper { position: fixed; pointer-events: none; z-index: 1000; margin: 0; cursor: move;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25); }
+html[data-rb-ext] body.rb-kanban-dragging,
+html[data-rb-ext] body.rb-kanban-dragging * { cursor: move !important; user-select: none; -webkit-user-select: none; }
+#rb-kanban .rb-card.rb-card-saving { opacity: 0.6; cursor: progress; }
+#rb-kanban .rb-card.rb-card-readonly { background: #f6f6f6; }
+#rb-kanban table.rb-kanban td.rb-cell { height: 40px; }
+#rb-kanban table.rb-kanban td.rb-cell.rb-drop-target { background-color: #e0efff; outline: 2px dashed #628db6;
+  outline-offset: -2px; }
+
+/* Board filters (Redmine's query form look, ported from the redmine_boards plugin). */
+#rb-kanban form.rb-filters fieldset { margin-bottom: 8px; }
+#rb-kanban form.rb-filters .rb-filter { display: inline-block; margin-right: 12px; white-space: nowrap; }
+#rb-kanban form.rb-filters .rb-filter label { margin-right: 4px; }
+#rb-kanban form.rb-filters .rb-filter-buttons { display: inline-block; white-space: nowrap; }
+#rb-kanban form.rb-filters select { max-width: 20em; }
+
+/* Card details popup: one shared tooltip, fixed next to its card. Redmine's own progress table styles apply. */
+#rb-kanban #rb-card-popup { position: fixed; z-index: 1001; pointer-events: none; box-sizing: border-box;
+  max-width: 320px; padding: 6px 8px; background: #fff; border: 1px solid #ccc; border-radius: 3px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2); font-size: 0.9em; overflow-wrap: anywhere; }
+#rb-kanban #rb-card-popup[hidden] { display: none; }
+#rb-kanban #rb-card-popup .rb-popup-description { margin: 0 0 6px; color: #444; }
+#rb-kanban #rb-card-popup .attribute { display: flex; gap: 6px; margin: 2px 0; }
+#rb-kanban #rb-card-popup .attribute .label { flex: 0 0 8em; font-weight: bold; color: #555; }
+#rb-kanban #rb-card-popup .attribute .value { flex: 1 1 auto; min-width: 0; }
+#rb-kanban #rb-card-popup .attribute .value.overdue { color: #c22; }
+#rb-kanban #rb-card-popup .attribute.progress table.progress { float: left; margin: 2px 6px 0 0; }
+#rb-kanban #rb-card-popup .attribute.progress p.percent { margin: 0; }
+#rb-kanban #rb-card-popup .attribute:last-child { margin-bottom: 0; }
+
+/* Board settings: a native modal dialog with the look of Redmine's ajax modal (div.modal in a jQuery UI dialog). */
+dialog#rb-kanban-settings { box-sizing: border-box; width: 400px; max-width: calc(100vw - 20px); padding: 10px 12px;
+  border: 1px solid var(--oc-gray-4, #ccc); border-radius: 5px; background: var(--oc-white, #fff);
+  box-shadow: 0 2px 10px rgb(0 0 0 / 30%); color: inherit; font: inherit; }
+dialog#rb-kanban-settings::backdrop { background: rgb(0 0 0 / 40%); }
+dialog#rb-kanban-settings h3.title { margin: 0 0 8px; padding: 0 0 6px; border-bottom: 1px solid var(--oc-gray-3, #ddd); }
+dialog#rb-kanban-settings fieldset.box { margin: 0 0 8px; }
+dialog#rb-kanban-settings label.block { display: block; margin: 2px 0; }
+dialog#rb-kanban-settings label.block input { margin-right: 4px; }
+dialog#rb-kanban-settings .rb-settings-status { display: flex; align-items: center; gap: 6px; }
+dialog#rb-kanban-settings .rb-settings-status:hover { background: var(--oc-gray-1, #f6f7f8); }
+dialog#rb-kanban-settings .rb-settings-status label.block { flex: 1; }
+dialog#rb-kanban-settings .rb-settings-move { display: inline-flex; gap: 2px; }
+dialog#rb-kanban-settings .rb-settings-move button { display: inline-flex; align-items: center; justify-content: center;
+  min-width: 24px; padding: 1px 2px; }
+dialog#rb-kanban-settings .rb-settings-move button:disabled { opacity: 0.4; }
+dialog#rb-kanban-settings .rb-settings-move svg.icon-svg { margin: 0; }
+dialog#rb-kanban-settings p.rb-settings-reset-row { margin: 6px 0 0; }
+dialog#rb-kanban-settings .rb-settings-error[hidden] { display: none; }
+dialog#rb-kanban-settings p.buttons { margin: 0; }
