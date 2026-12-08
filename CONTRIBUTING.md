@@ -32,11 +32,12 @@ tools/check.sh                               # everything
 npm run build                                # dist/chrome, dist/firefox, dist/chrome-e2e
 npm run watch                                # rebuild on change
 npm run package                              # zips for Chrome and Firefox in dist/ (release steps: docs/dev/release-checklist.md)
+npm run icons                                # render src/icons/*.svg to the committed PNGs
 ```
 
 The npm scripts behind `tools/check.sh`: `lint` (ESLint), `typecheck` (`tsc` over `src/`, `tests/` and
 `tools/*.mjs`), `i18n` (`tools/check-i18n.mjs`: missing and unused message keys), `test:unit` (Vitest),
-`build` (`tools/build.mjs`), `lint:ext` (`web-ext lint` on `dist/firefox`) and `test:e2e` (Playwright).
+`build` (`tools/build.mjs`), `lint:ext` (`web-ext lint --self-hosted` on `dist/firefox`) and `test:e2e` (Playwright).
 Each step's log is in `tmp/check/<step>.log`.
 
 To try a build, load `dist/chrome` (chrome://extensions > "Load unpacked") or `dist/firefox`
@@ -53,7 +54,13 @@ extension options.
 - `src/lib/redmine/`: the typed REST client and endpoint functions. `src/lib/`: browser wrapper, storage, DOM
   builder, i18n, URL helpers.
 - `src/options/`: the options page. `src/_locales/en/messages.json`: every user-visible string.
+- `src/icons/`: the icon SVGs and the PNGs `npm run icons` renders from them (commit both). The icon files are
+  CC BY-SA 2.5 (`src/icons/LICENSE.md`).
 - `tests/unit/`, `tests/e2e/`, `tools/`.
+
+**Anonymous files.** Code, comments, tests and docs hold no personal names, emails or host paths. The only
+exception is a credit a licence requires, such as the icon's "Based on the Redmine logo, Copyright (C) 2009 Martin
+Herr, CC BY-SA 2.5".
 
 **Redmine access.**
 - Only the REST API with the user's API key (`X-Redmine-API-Key`) and pages the logged-in user sees. Never require
@@ -122,15 +129,21 @@ allow-list in `tools/github-settings.sh`, and a renamed CI job to its required c
 ## Releases
 
 Steps: [docs/dev/release-checklist.md](docs/dev/release-checklist.md). In short: bump `version` in `package.json`,
-move the CHANGELOG "Unreleased" entries to a `[<version>]` section, merge that pull request, then push the tag
+move the CHANGELOG "Unreleased" entries to a dated `[<version>] - <YYYY-MM-DD>` section, merge that pull request, then push the tag
 `v<version>` on the squash-merge commit. Only repository admins can push `v*` tags.
 
 The tag starts `.github/workflows/release.yml`. It runs the full CI first. Then a read-only job checks that the tag
 is `v<package.json version>` and that `CHANGELOG.md` has a section for it (`tools/release-notes.sh`), and packages
-the zips with `tools/package.sh`. A separate job, which runs no repository or npm code, writes `SHA256SUMS`, attests
-build provenance and publishes a GitHub release with the zips, the checksums and the CHANGELOG section as notes. Check a downloaded zip with
-`sha256sum -c SHA256SUMS --ignore-missing` and
-`gh attestation verify <zip> --repo SNGomashie/redmine_extensions`.
+the zips and `updates.json` with `tools/package.sh`. Job `sign-firefox` has Mozilla sign the Firefox build as an
+unlisted add-on: it installs only the pinned `web-ext` (`npm ci --ignore-scripts`, no cache), uploads the Firefox
+build and a `git archive` of the tag (the source code Mozilla asks for with bundled code) with
+`web-ext sign --channel=unlisted`, and keeps the signed `boards-for-redmine-<version>-firefox.xpi`. It needs the
+repository secrets `AMO_JWT_ISSUER` and `AMO_JWT_SECRET`: an API key and secret from addons.mozilla.org (Developer
+Hub > Tools > Manage API Keys). Only the signing step gets them; without them the job fails and nothing is
+published. A last job, which runs no repository or npm code, writes `SHA256SUMS`, attests build provenance and
+publishes a GitHub release with the zips, the signed `.xpi`, `updates.json`, the checksums and the CHANGELOG
+section as notes. Check a downloaded file with `sha256sum -c SHA256SUMS --ignore-missing` and
+`gh attestation verify <file> --repo SNGomashie/redmine_extensions`.
 
 **Repository settings.** `tools/github-settings.sh` applies the GitHub settings (run it as a repository admin with
 the GitHub CLI): squash merges only, branches deleted after merge, Dependabot alerts and security updates, secret
@@ -138,7 +151,8 @@ scanning, private vulnerability reporting, an Actions allow-list, and rulesets f
 checks) and `v*` tags. Security scans: CodeQL (`codeql.yml`) and OpenSSF Scorecard (`scorecard.yml`). While the repository is private, the Actions variable `PRIVATE_REPO=true` skips both and the release's
 provenance attestation (GitHub offers them on public repositories only); delete the variable when it goes public. Dependabot
 (`.github/dependabot.yml`) opens monthly updates for npm, GitHub Actions and the devcontainer images; it never bumps
-`@playwright/test`, which moves with the devcontainer image. The versions in `tools/versions.env` are bumped by hand.
+`@playwright/test`, which moves with the devcontainer image, and skips TypeScript major versions until TypeScript 7.1
+and a stable `typescript-eslint` support them. The versions in `tools/versions.env` are bumped by hand.
 
 ## Commits
 

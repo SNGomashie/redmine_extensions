@@ -6,10 +6,18 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.1.0] - YYYY-MM-DD
+
 ### Added
 
+- Firefox: the extension checks the project's GitHub releases for updates (`updates.json`) and updates itself once
+  the repository is public.
+- The extension has its own icon, in the Redmine logo's colours, in the browser's extension lists and on the
+  options page tab.
 - Installable zips for Chrome and Firefox (`npm run package`), and install, setup and privacy notes in the README.
 - GitHub releases with the Chrome and Firefox zips, SHA-256 checksums and build provenance attestations.
+- Releases include a Firefox build signed by Mozilla (`.xpi`, unlisted): it installs permanently, without a store
+  listing.
 - Options page: add the Redmine sites the extension works on. The browser asks for access to each site; removing a
   site gives that access back (unless another added site is on the same host).
 - A "Kanban" tab after "Issues" in each project menu. It opens the board page inside Redmine. Without an API key

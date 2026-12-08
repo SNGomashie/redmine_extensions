@@ -20,7 +20,7 @@ Each step runs an npm script. Step logs go to `tmp/check/<step>.log`.
 | i18n | `i18n` | `tools/check-i18n.mjs`: every `t('key')` and `__MSG_key__` in `src/` is in `messages.json`, and every key there is used |
 | unit | `test:unit` | Vitest (`vitest.config.ts`) on `tests/unit/**/*.test.ts` |
 | build | `build` | `tools/build.mjs`: `dist/chrome`, `dist/firefox`, `dist/chrome-e2e` |
-| weblint | `lint:ext` | `web-ext lint` on `dist/firefox`; errors fail, warnings do not |
+| weblint | `lint:ext` | `web-ext lint --self-hosted` on `dist/firefox`; errors fail, warnings do not |
 | e2e | `test:e2e` | Playwright on `tests/e2e/**/*.spec.ts`; "no e2e tests" when there are none |
 
 ESLint forbids `innerHTML`, `outerHTML`, `insertAdjacentHTML`, `document.write`, `eval`, `new Function` and
@@ -134,3 +134,6 @@ third-party actions the workflows use and requires exactly the `ci.yml` job name
 ## Firefox
 
 `web-ext lint` checks `dist/firefox` in every run. Firefox behaviour is checked by hand before each release.
+It runs with `--self-hosted`: the Firefox manifest has an `update_url`, which plain `web-ext lint` reports as an
+error for add-ons hosted on addons.mozilla.org. Ours is signed as unlisted and updates from the GitHub releases.
+The one expected warning is that `data_collection_permissions` needs Firefox for Android 142.

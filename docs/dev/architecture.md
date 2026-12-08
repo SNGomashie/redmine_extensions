@@ -9,21 +9,47 @@ This file describes what exists. It grows with each feature.
 
 `tools/build.mjs` (esbuild) builds three targets from one source tree. Each target gets IIFE bundles
 (`background.js`, `content.js`, `options/options.js`, no code splitting), the static files (`options/options.html`,
-`options/options.css`, `styles/`, `_locales/`) and a `manifest.json` from `buildManifest(target, version)` in
+`options/options.css`, `styles/`, `_locales/`, `icons/`) and a `manifest.json` from `buildManifest(target, version)` in
 `src/manifest.ts`. The version comes from `package.json`.
 
 | Target | Background | Extra |
 |---|---|---|
 | `dist/chrome` | `service_worker` | |
-| `dist/firefox` | `scripts` (event page) | `browser_specific_settings.gecko`: fixed id, `strict_min_version`, `data_collection_permissions` |
+| `dist/firefox` | `scripts` (event page) | `browser_specific_settings.gecko`: fixed id, `strict_min_version`, `data_collection_permissions`, `update_url` |
 | `dist/chrome-e2e` | `service_worker` | `host_permissions: ["http://redmine/*"]` and inline sourcemaps. Test-only, never shipped |
+
+### Icons
+
+`src/icons/icon-small.svg` (16-unit grid, for 16 and 32 px) and `src/icons/icon.svg` (48 px and up) are the
+sources: a red tile with three white columns of cards whose top cards form an arch, a nod to the Redmine logo.
+`tools/render-icons.mjs` (`npm run icons`) renders them with Playwright Chromium to the committed
+`src/icons/icon-{16,32,48,96,128}.png`. Run it after editing an SVG. The build copies only the PNGs and
+`src/icons/LICENSE.md` into `dist/<target>/icons/`; every manifest lists the five sizes in `icons`
+(`ICON_SIZES` in `src/manifest.ts`). The options page uses `icons/icon-32.png` as favicon. The icon files are
+CC BY-SA 2.5 (derived from the Redmine logo); the rest of the project is GPL-2.0.
 
 ### Packaging
 
-`tools/package.sh` (`npm run package`) runs the build, then `web-ext lint` on `dist/firefox`, then zips
-`dist/chrome` and `dist/firefox` into `dist/boards-for-redmine-<version>-chrome.zip` and `-firefox.zip`. Each zip
-has `manifest.json` at its root. `dist/chrome-e2e` is never packaged. Any failed step stops the script with a
-non-zero exit code. The release steps are in `docs/dev/release-checklist.md`.
+`tools/package.sh` (`npm run package`) runs the build, then `web-ext lint --self-hosted` on `dist/firefox`, then
+zips `dist/chrome` and `dist/firefox` into `dist/boards-for-redmine-<version>-chrome.zip` and `-firefox.zip`. Each
+zip has `manifest.json` at its root. `dist/chrome-e2e` is never packaged. Last, `tools/updates-json.mjs <version>`
+writes `dist/updates.json`. Any failed step stops the script with a non-zero exit code. The release steps are in
+`docs/dev/release-checklist.md`.
+
+### Firefox updates
+
+The Firefox build is self-hosted (signed by Mozilla as unlisted, not on addons.mozilla.org). Its manifest has
+`browser_specific_settings.gecko.update_url` = `UPDATE_URL` in `src/manifest.ts`:
+`<REPOSITORY_URL>/releases/latest/download/updates.json`. GitHub redirects that URL to the `updates.json` asset of
+the latest release. That file (from `updatesJson(version)` in `tools/updates-json.mjs`) lists one update for
+`GECKO_ID`: the version and the link `<REPOSITORY_URL>/releases/download/v<version>/boards-for-redmine-<version>-firefox.xpi`.
+Firefox checks the URL about once a day and installs a newer signed `.xpi` by itself. Chrome builds have no
+`update_url`. Each release attaches the signed `.xpi` and its `updates.json` (see "Repository security and
+releases").
+
+This works only once the repository is public. While it is private, the URL answers 404 to Firefox (no login), so
+Firefox finds no update and keeps the installed version. No GitHub Pages or other hosting is needed.
+`REPOSITORY_URL` is the one place the repository address lives in code; `tests/unit/repository.test.ts` checks it.
 
 ### Continuous integration
 
@@ -38,14 +64,22 @@ permission. A new run on the same ref cancels the previous one. Details: `docs/d
 - `.github/workflows/release.yml`: on a `v*.*.*` tag it calls `ci.yml` (which exposes `node-version` as a
   `workflow_call` output). Job `build` (read-only, no dependency cache) runs `tools/release-notes.sh <tag>` (tag
   must be `v<package.json version>`, prints the CHANGELOG section), `npm ci` and `tools/package.sh`, and uploads the
-  zips and notes as an artifact. Job `release` downloads them, writes `SHA256SUMS`, attests build provenance and
-  publishes the GitHub release (draft first, then published). Only `release` has write permissions (`contents`,
-  `id-token`, `attestations`), and it never checks out or runs repository or npm code.
+  zips, notes and `updates.json` as the artifact `release`. Job `sign-firefox` (read-only, no dependency cache)
+  checks out the tag only for `npm ci --ignore-scripts` (the pinned `web-ext`) and `git archive` (the source zip
+  Mozilla gets with generated code). It unzips the Firefox zip, runs `web-ext sign --channel=unlisted --no-config-discovery` and uploads
+  `boards-for-redmine-<version>-firefox.xpi` as the artifact `firefox-signed`. Only its signing step gets the
+  repository secrets `AMO_JWT_ISSUER` and `AMO_JWT_SECRET` (addons.mozilla.org API key and secret), through
+  `env:`; a missing secret fails the job, so no release goes out without the `.xpi`. Job `release` needs both,
+  downloads both artifacts, writes `SHA256SUMS` (zips and `.xpi`), attests build provenance (zips and `.xpi`) and
+  publishes the GitHub release with the zips, the `.xpi`, `updates.json` and `SHA256SUMS` (draft first, then
+  published). Only `release` has write permissions (`contents`, `id-token`, `attestations`), and it never checks
+  out or runs repository or npm code.
 - `.github/workflows/codeql.yml` (CodeQL for `javascript-typescript` and `actions`) and `scorecard.yml` (OpenSSF
   Scorecard) upload to code scanning (`security-events: write`). The Actions variable `PRIVATE_REPO=true` skips them and the
   release's attestation step while the repository is private. `.github/zizmor.yml` makes zizmor require SHA pins
   for every action.
-- `.github/dependabot.yml`: npm (not `@playwright/test`), GitHub Actions and the `.devcontainer` images; monthly,
+- `.github/dependabot.yml`: npm (not `@playwright/test`, no `typescript` majors until TypeScript 7.1 and a stable
+  `typescript-eslint` support them), GitHub Actions and the `.devcontainer` images; monthly,
   7-day cooldown, minor and patch updates grouped; commit prefixes `build(deps)` and `ci(deps)`. The devcontainer
   image versions come from `tools/versions.env`, which Dependabot does not read: bump them by hand.
 - `.github/ISSUE_TEMPLATE/` (bug, feature, security link) and `.github/PULL_REQUEST_TEMPLATE.md`.

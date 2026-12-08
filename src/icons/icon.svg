@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Boards for Redmine icon for 48 px and larger.
+  Based on the Redmine logo, Copyright (C) 2009 Martin Herr, CC BY-SA 2.5
+  (http://creativecommons.org/licenses/by-sa/2.5/). This file is licensed CC BY-SA 2.5: see LICENSE.md.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <metadata>Based on the Redmine logo, Copyright (C) 2009 Martin Herr, CC BY-SA 2.5 (http://creativecommons.org/licenses/by-sa/2.5/)</metadata>
+  <defs>
+    <linearGradient id="rb-shade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#E00000"/>
+      <stop offset="0.5" stop-color="#C00000"/>
+      <stop offset="1" stop-color="#A00000"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="24" fill="url(#rb-shade)"/>
+  <g fill="#FFFFFF" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round">
+    <polygon points="18,48 38,36 38,62 18,62"/>
+    <rect x="18" y="72" width="20" height="16" rx="1"/>
+    <rect x="18" y="96" width="20" height="14" rx="1"/>
+    <polygon points="50,18 78,18 74,38 54,38"/>
+    <rect x="50" y="48" width="28" height="24" rx="1"/>
+    <rect x="50" y="82" width="28" height="28" rx="1"/>
+    <polygon points="90,36 110,48 110,62 90,62"/>
+    <rect x="90" y="72" width="20" height="16" rx="1"/>
+  </g>
+</svg>

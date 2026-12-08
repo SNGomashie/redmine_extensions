@@ -2,6 +2,16 @@
 
 Steps for each release, in order. Run the commands inside the devcontainer.
 
+## 0. Once: signing secrets
+
+The release workflow has Mozilla sign the Firefox build as an unlisted add-on (automated review, not listed on
+addons.mozilla.org). It needs two repository secrets.
+
+- [ ] Sign in to addons.mozilla.org, open Developer Hub > Tools > Manage API Keys and generate credentials.
+- [ ] In the GitHub repository, Settings > Secrets and variables > Actions, add the "JWT issuer" as
+      `AMO_JWT_ISSUER` and the "JWT secret" as `AMO_JWT_SECRET`. Without them the `sign-firefox` job fails and no
+      release is published.
+
 ## 1. Version
 
 - [ ] Pick the new version (Semantic Versioning).
@@ -11,6 +21,7 @@ Steps for each release, in order. Run the commands inside the devcontainer.
 ## 2. Changelog
 
 - [ ] In `CHANGELOG.md`, rename "Unreleased" to `[<version>] - <YYYY-MM-DD>` and add an empty "Unreleased" above it.
+      If the section is already there with the placeholder `YYYY-MM-DD`, replace it with the release date.
 - [ ] Check that every user-facing change since the last release is listed.
 
 ## 3. Checks and package
@@ -47,6 +58,17 @@ Redmine (`http://localhost:3020`, project `boards-demo`, user `alice` / `alice-p
       without a reload and the filter's first option reads "Default (90 days)". Set it back to "Last 14 days".
 - [ ] The browser console shows no errors from the extension.
 
+After the release is published (step 5), check the signed build:
+
+- [ ] Remove the temporary add-on. Download `boards-for-redmine-<version>-firefox.xpi` from the release. In
+      `about:addons`, gear icon > "Install Add-on From File…", pick the `.xpi`, click "Add". (Dragging the file into
+      a Firefox window works too.) It installs without a warning about an unverified add-on.
+- [ ] Removing the temporary add-on cleared its sites and key. In the options, add `http://localhost:3020` again and
+      allow access; with a Redmine tab signed in as `alice` open, the key shows "From Redmine (alice)". The board
+      opens in `boards-demo`.
+- [ ] Restart Firefox. The add-on is still in `about:addons`, enabled, the site is still in its options, and the
+      board still opens in `boards-demo`.
+
 ## 5. Tag
 
 - [ ] Open a pull request with the version bump and changelog, titled `chore: release <version>`. `main` only takes
@@ -54,7 +76,14 @@ Redmine (`http://localhost:3020`, project `boards-demo`, user `alice` / `alice-p
 - [ ] After the merge, update local `main` and tag the squash-merge commit:
       `git tag -a v<version> -m "v<version>"`, then `git push origin v<version>`.
 - [ ] The tag starts the release workflow (`.github/workflows/release.yml`): full CI, version and CHANGELOG check,
-      package, `SHA256SUMS`, provenance attestation, then the GitHub release. Check that it is green and that the
-      release has both zips and `SHA256SUMS`.
+      package, Firefox signing (`web-ext sign --channel=unlisted` with the build and a `git archive` of the tag as
+      source code), `SHA256SUMS`, provenance attestation, then the GitHub release. Check that it is green and that
+      the release has both zips, `boards-for-redmine-<version>-firefox.xpi`, `updates.json` and `SHA256SUMS`.
+- [ ] If `sign-firefox` failed: a missing secret says so in the log (see step 0). A rejected or timed-out signing
+      shows on addons.mozilla.org under the add-on's versions. Mozilla keeps a signed version: once a version was
+      signed, a new signing request for it fails, so release a new version instead.
+- [ ] If only `release` failed after `sign-firefox` passed: use "Re-run failed jobs", never "Re-run all jobs". It
+      reuses the signed `.xpi` artifact (kept 7 days); re-running `sign-firefox` fails, because the version is
+      already signed. Delete a leftover draft release first.
 - [ ] If it failed before publishing (for example, the tag is not the `package.json` version): fix it in a pull
       request, delete the tag (`git push origin :refs/tags/v<version>`, then `git tag -d v<version>`) and tag again.

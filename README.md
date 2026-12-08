@@ -28,10 +28,11 @@ Development).
 
 ## Install
 
-Each [release](https://github.com/SNGomashie/redmine_extensions/releases) has two zips:
-`boards-for-redmine-<version>-chrome.zip` and `boards-for-redmine-<version>-firefox.zip`, plus `SHA256SUMS`.
+Each [release](https://github.com/SNGomashie/redmine_extensions/releases) has
+`boards-for-redmine-<version>-chrome.zip`, `boards-for-redmine-<version>-firefox.zip`, a Firefox build signed by
+Mozilla (`boards-for-redmine-<version>-firefox.xpi`), `updates.json` and `SHA256SUMS`.
 To check a download: `sha256sum -c SHA256SUMS --ignore-missing`, or with the GitHub CLI
-`gh attestation verify <zip> --repo SNGomashie/redmine_extensions` (the zip was built by the release workflow).
+`gh attestation verify <file> --repo SNGomashie/redmine_extensions` (the file was built by the release workflow).
 The extension is not in the browser stores yet.
 
 ### Chrome
@@ -43,11 +44,15 @@ The extension is not in the browser stores yet.
 
 ### Firefox
 
-1. Open `about:debugging#/runtime/this-firefox`.
-2. Click "Load Temporary Add-on…" and choose `boards-for-redmine-<version>-firefox.zip` (or `manifest.json` in the
-   unzipped folder).
-3. Firefox removes a temporary add-on when it restarts: load it again after each restart. A permanent install needs
-   a build signed by Mozilla. That is planned.
+1. Download `boards-for-redmine-<version>-firefox.xpi` from the release.
+2. Drag the file into a Firefox window. Or open `about:addons`, click the gear icon, choose
+   "Install Add-on From File…" and pick the file.
+3. Click "Add" when Firefox asks. The add-on stays installed after a restart.
+4. The add-on updates itself when a new release comes out (once the repository is public).
+
+For development, load an unsigned build as a temporary add-on instead: open `about:debugging#/runtime/this-firefox`,
+click "Load Temporary Add-on…" and choose `boards-for-redmine-<version>-firefox.zip` (or `manifest.json` in
+`dist/firefox`). Firefox removes a temporary add-on when it restarts.
 
 ## First-time setup
 
@@ -99,6 +104,12 @@ npm run package                  # inside the container: dist/boards-for-redmine
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the conventions.
 
+## Credits
+
+Icon: Based on the Redmine logo, Copyright (C) 2009 Martin Herr, CC BY-SA 2.5
+(http://creativecommons.org/licenses/by-sa/2.5/). The icon files in `src/icons/` are licensed CC BY-SA 2.5: see
+[src/icons/LICENSE.md](src/icons/LICENSE.md).
+
 ## License
 
-GPL-2.0. See [LICENSE](LICENSE).
+GPL-2.0. See [LICENSE](LICENSE). The icon files are CC BY-SA 2.5 (see Credits).

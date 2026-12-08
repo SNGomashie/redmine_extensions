@@ -300,14 +300,14 @@ describe('release.yml', () => {
 
   it('publishes from the artifact without running repository or npm code: checksums, provenance, release', () => {
     const publish = job(release(), 'release');
-    expect(publish).toMatch(/needs: build/);
+    expect(publish).toMatch(/^ {4}needs: \[build, sign-firefox\]$/m);
     expect(publish).toMatch(/uses: actions\/download-artifact@[0-9a-f]{40}/);
     // The job with write access never checks out, installs or runs anything from the repository.
     expect(publish).not.toMatch(/actions\/checkout@|actions\/setup-node@/);
     const script = runScripts(publish).join('\n');
     expect(script).not.toMatch(/\bnpm\b|\bnpx\b|\bnode\b|tools\//);
     const order = [
-      /sha256sum boards-for-redmine-\*\.zip > SHA256SUMS/,
+      /sha256sum boards-for-redmine-\*\.zip boards-for-redmine-\*\.xpi > SHA256SUMS/,
       /gh release create "\$GITHUB_REF_NAME" [\s\S]*?--draft(?!=)/,
       /gh release edit "\$GITHUB_REF_NAME" --draft=false/,
     ].map((re) => script.search(re));
@@ -323,5 +323,111 @@ describe('release.yml', () => {
     const publish = job(release(), 'build');
     expect(publish).toMatch(/package-manager-cache: false/);
     expect(publish).not.toMatch(/actions\/cache@/);
+  });
+
+  it('lists its jobs in order: ci, build, sign-firefox, release', () => {
+    expect([...jobs(release()).keys()]).toEqual(['ci', 'build', 'sign-firefox', 'release']);
+  });
+
+  it('build also hands updates.json to the publishing job', () => {
+    expect(job(release(), 'build')).toMatch(/^ {12}dist\/updates\.json$/m);
+  });
+
+  describe('sign-firefox', () => {
+    const sign = (): string => job(release(), 'sign-firefox');
+    /** The steps of a job, split at its `- ` list items. */
+    const steps = (text: string): string[] => text.split(/\n(?= {6}- )/).slice(1);
+    const signStep = (): string => {
+      const found = steps(sign()).filter((step) => /web-ext sign\b/.test(step));
+      expect(found).toHaveLength(1);
+      return found[0] ?? '';
+    };
+
+    it('runs after build, read-only, and no other job sees the AMO secrets', () => {
+      const body = sign();
+      expect(body).toMatch(/^ {4}needs: \[ci, build\]$/m);
+      expect(withoutComments(body)).toMatch(/^ {4}permissions:\n {6}contents: read\n(?! {6}\S)/m);
+      expect(withoutComments(body)).not.toMatch(/: write\b/);
+      // Nowhere else in the file: not in another job, workflow-level env: or secrets: inherit to a called workflow.
+      const rest = withoutComments(release().replace(signStep(), ''));
+      expect(rest).not.toMatch(/secrets\.|secrets\s*:|AMO_JWT/);
+    });
+
+    it('passes the AMO secrets to the signing step only, through env:', () => {
+      const body = sign();
+      const step = signStep();
+      expect(step).toMatch(/^ {10}AMO_JWT_ISSUER: \$\{\{ secrets\.AMO_JWT_ISSUER \}\}$/m);
+      expect(step).toMatch(/^ {10}AMO_JWT_SECRET: \$\{\{ secrets\.AMO_JWT_SECRET \}\}$/m);
+      const others = steps(body).filter((s) => s !== step).join('\n');
+      expect(others).not.toMatch(/secrets\.|AMO_JWT/);
+      // Not as job-level env either: only the signing step holds them.
+      expect(body.slice(0, body.indexOf('    steps:'))).not.toMatch(/secrets\.|AMO_JWT/);
+    });
+
+    it('fails with a clear error when a secret is missing, before calling web-ext', () => {
+      const script = runScripts(signStep()).join('\n');
+      for (const name of ['AMO_JWT_ISSUER', 'AMO_JWT_SECRET']) {
+        const check = script.search(new RegExp(`\\[ -n "\\$${name}" \\] \\|\\| \\{[^}]*::error::[^}]*${name}[^}]*exit 1`));
+        expect(check, name).toBeGreaterThanOrEqual(0);
+        expect(check, name).toBeLessThan(script.indexOf('web-ext sign'));
+      }
+    });
+
+    it('installs only the pinned packages, without install scripts or a dependency cache', () => {
+      const body = sign();
+      expect(body).toMatch(/uses: actions\/checkout@[0-9a-f]{40}/);
+      expect(body).toMatch(/package-manager-cache: false/);
+      expect(body).not.toMatch(/actions\/cache@/);
+      const script = runScripts(body).join('\n');
+      expect(script).toMatch(/^\s*npm ci --ignore-scripts\b/m);
+      // Only the pinned web-ext runs: no npm script, other npx package or repository tool.
+      expect(script).not.toMatch(/npm (run|exec|install|i)\b|tools\/|\bnode\b/);
+      expect(script.match(/npx [^\n]*/g)).toEqual([expect.stringMatching(/^npx --no-install web-ext sign\b/)]);
+    });
+
+    it('signs the packaged Firefox build as unlisted, with the tag source archive', () => {
+      const body = sign();
+      expect(body).toMatch(/uses: actions\/download-artifact@[0-9a-f]{40}/);
+      const script = runScripts(body).join('\n');
+      expect(script).toMatch(/unzip -q "dist\/boards-for-redmine-\$version-firefox\.zip" -d dist\/firefox$/m);
+      expect(script).toMatch(/git archive --format=zip --output dist\/source\.zip "\$GITHUB_REF_NAME"/);
+      const command = script.slice(script.indexOf('web-ext sign')).replace(/\\\n\s*/g, ' ').split('\n')[0] ?? '';
+      for (const flag of [
+        '--channel=unlisted',
+        // No web-ext-config.mjs or package.json "webExt" from the checkout: that would be repository code with the secrets.
+        '--no-config-discovery',
+        '--source-dir dist/firefox',
+        '--upload-source-code dist/source.zip',
+        '--artifacts-dir dist/signed',
+        '--api-key "$AMO_JWT_ISSUER"',
+        '--api-secret "$AMO_JWT_SECRET"',
+      ]) {
+        expect(command).toContain(flag);
+      }
+    });
+
+    it('renames the signed file and uploads it as an artifact', () => {
+      const body = sign();
+      const script = runScripts(body).join('\n');
+      expect(script).toMatch(/mv [^\n]* "dist\/signed\/boards-for-redmine-\$version-firefox\.xpi"$/m);
+      expect(body).toMatch(/uses: actions\/upload-artifact@[0-9a-f]{40}/);
+      expect(body).toMatch(/name: firefox-signed$/m);
+      expect(body).toMatch(/path: dist\/signed\/boards-for-redmine-\*-firefox\.xpi$/m);
+      expect(body).toMatch(/if-no-files-found: error/);
+    });
+  });
+
+  it('release: publishes the signed .xpi and updates.json, with the .xpi in checksums and provenance', () => {
+    const publish = job(release(), 'release');
+    expect(publish.match(/uses: actions\/download-artifact@/g)).toHaveLength(2);
+    expect(publish).toMatch(/name: firefox-signed$/m);
+    const script = runScripts(publish).join('\n');
+    const create = script.slice(script.indexOf('gh release create'));
+    const assets = create.slice(0, create.indexOf('--draft'));
+    for (const asset of ['dist/boards-for-redmine-*.zip', 'dist/boards-for-redmine-*.xpi', 'dist/updates.json', 'dist/SHA256SUMS']) {
+      expect(assets).toContain(asset);
+    }
+    const attest = publish.slice(publish.indexOf('attest-build-provenance'));
+    expect(attest).toMatch(/subject-path: \|\n\s+dist\/boards-for-redmine-\*\.zip\n\s+dist\/boards-for-redmine-\*\.xpi\n/);
   });
 });

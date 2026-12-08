@@ -1,6 +1,7 @@
 # Publishes a GitHub release for a version tag (v1.2.3): the full CI first, then the Chrome and Firefox zips from
-# tools/package.sh, their SHA-256 checksums and build provenance attestations. The release notes are the
-# CHANGELOG.md section of the version. Steps for a release: docs/dev/release-checklist.md.
+# tools/package.sh, the Firefox build signed by Mozilla (unlisted .xpi), updates.json, SHA-256 checksums and build
+# provenance attestations. The release notes are the CHANGELOG.md section of the version. Steps for a release:
+# docs/dev/release-checklist.md.
 name: Release
 
 on:
@@ -49,12 +50,75 @@ jobs:
           path: |
             dist/boards-for-redmine-*.zip
             dist/notes.md
+            dist/updates.json
           if-no-files-found: error
           retention-days: 1
 
+  # Mozilla signs the Firefox build as an unlisted add-on. The job runs only the pinned web-ext from
+  # package-lock.json (installed without install scripts), and only its signing step gets the AMO secrets. It has no
+  # write access: the publishing job below takes the signed .xpi from its artifact.
+  sign-firefox:
+    name: Sign Firefox build
+    needs: [ci, build]
+    runs-on: ubuntu-24.04
+    # Mozilla's automated review of an unlisted add-on usually takes a few minutes.
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      # The checkout is only for npm ci and the source archive: no repository code runs.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ needs.ci.outputs.node-version }}
+          # No cache in a release build: a poisoned cache entry would end up in the signed .xpi.
+          package-manager-cache: false
+      - name: Install web-ext
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release
+          path: dist
+      - name: Unpack the Firefox build and archive the source
+        # The bundles are generated code, so Mozilla gets the source of the tag with each signing request.
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          unzip -q "dist/boards-for-redmine-$version-firefox.zip" -d dist/firefox
+          git archive --format=zip --output dist/source.zip "$GITHUB_REF_NAME"
+      - name: Sign with addons.mozilla.org (unlisted)
+        env:
+          AMO_JWT_ISSUER: ${{ secrets.AMO_JWT_ISSUER }}
+          AMO_JWT_SECRET: ${{ secrets.AMO_JWT_SECRET }}
+        run: |
+          [ -n "$AMO_JWT_ISSUER" ] || { echo "::error::Repository secret AMO_JWT_ISSUER is not set (addons.mozilla.org API key)."; exit 1; }
+          [ -n "$AMO_JWT_SECRET" ] || { echo "::error::Repository secret AMO_JWT_SECRET is not set (addons.mozilla.org API secret)."; exit 1; }
+          # --no-config-discovery: no web-ext config from the checkout (that would run repository code here).
+          npx --no-install web-ext sign --channel=unlisted --no-config-discovery \
+            --source-dir dist/firefox \
+            --upload-source-code dist/source.zip \
+            --artifacts-dir dist/signed \
+            --api-key "$AMO_JWT_ISSUER" \
+            --api-secret "$AMO_JWT_SECRET"
+      - name: Name the signed file
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          shopt -s nullglob
+          signed=(dist/signed/*.xpi)
+          [ "${#signed[@]}" -eq 1 ] || { echo "::error::Expected one signed .xpi in dist/signed, found ${#signed[@]}."; exit 1; }
+          mv "${signed[0]}" "dist/signed/boards-for-redmine-$version-firefox.xpi"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: firefox-signed
+          path: dist/signed/boards-for-redmine-*-firefox.xpi
+          if-no-files-found: error
+          # Mozilla signs a version only once: "Re-run failed jobs" of a failed publish reuses this artifact.
+          retention-days: 7
+
   release:
     name: Publish release
-    needs: build
+    needs: [build, sign-firefox]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -71,22 +135,29 @@ jobs:
         with:
           name: release
           path: dist
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: firefox-signed
+          path: dist
       - name: Checksums
         working-directory: dist
-        run: sha256sum boards-for-redmine-*.zip > SHA256SUMS
+        run: sha256sum boards-for-redmine-*.zip boards-for-redmine-*.xpi > SHA256SUMS
       - name: Attest build provenance
         # Attestations need a public repository (or GitHub Enterprise Cloud): skipped while PRIVATE_REPO is true.
         if: vars.PRIVATE_REPO != 'true'
-        # Lets users check a zip came from this workflow: gh attestation verify <file> --repo <owner>/<repo>
+        # Lets users check a zip or .xpi came from this workflow: gh attestation verify <file> --repo <owner>/<repo>
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
-          subject-path: dist/boards-for-redmine-*.zip
+          subject-path: |
+            dist/boards-for-redmine-*.zip
+            dist/boards-for-redmine-*.xpi
       # Draft first, publish once every asset is uploaded: assets cannot be added to a published immutable release.
       - name: Create draft release with assets
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" dist/boards-for-redmine-*.zip dist/SHA256SUMS \
+          gh release create "$GITHUB_REF_NAME" dist/boards-for-redmine-*.zip dist/boards-for-redmine-*.xpi \
+            dist/updates.json dist/SHA256SUMS \
             --draft \
             --verify-tag \
             --title "$GITHUB_REF_NAME" \

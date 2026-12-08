@@ -7,7 +7,7 @@ import { cpSync, mkdirSync, readFileSync, rmSync, watch, writeFileSync } from 'n
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as esbuild from 'esbuild';
-import { TARGETS } from '../src/manifest.ts';
+import { ICON_SIZES, TARGETS } from '../src/manifest.ts';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const SRC = join(ROOT, 'src');
@@ -29,6 +29,9 @@ const STATIC = [
   ['styles', 'styles'],
   ['options/options.html', 'options/options.html'],
   ['options/options.css', 'options/options.css'],
+  // Icons: the committed PNGs and their licence, never the SVG sources (tools/render-icons.mjs renders them).
+  ...ICON_SIZES.map((size) => /** @type {[string, string]} */ ([`icons/icon-${size}.png`, `icons/icon-${size}.png`])),
+  ['icons/LICENSE.md', 'icons/LICENSE.md'],
 ];
 
 /** @returns {string} */

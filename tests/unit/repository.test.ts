@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, it } from 'vitest';
+import { REPOSITORY_URL, UPDATE_URL } from '../../src/manifest';
 
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 const read = (path: string): string => readFileSync(join(ROOT, path), 'utf8');
@@ -17,6 +18,28 @@ function ecosystem(text: string, name: string): string {
   if (!found) throw new Error(`no ${name} entry`);
   return found;
 }
+
+describe('repository URL', () => {
+  it('is the one public repository, and the Firefox update URL is built from it', () => {
+    expect(REPOSITORY_URL).toBe('https://github.com/SNGomashie/redmine_extensions');
+    expect(UPDATE_URL).toBe(`${REPOSITORY_URL}/releases/latest/download/updates.json`);
+  });
+
+  it('public files link to no other GitHub repository', () => {
+    const files = ['README.md', 'CONTRIBUTING.md', 'SECURITY.md', '.github/ISSUE_TEMPLATE/config.yml'];
+    for (const file of files) {
+      for (const match of read(file).matchAll(/https:\/\/github\.com\/[\w.-]+\/[\w.-]*[\w-]/g)) {
+        expect(match[0].replace(/\.git$/, ''), file).toBe(REPOSITORY_URL);
+      }
+    }
+  });
+
+  it('reads a trailing full stop or .git as part of the sentence, not the repository name', () => {
+    const urls = (text: string): string[] =>
+      [...text.matchAll(/https:\/\/github\.com\/[\w.-]+\/[\w.-]*[\w-]/g)].map((m) => m[0].replace(/\.git$/, ''));
+    expect(urls(`See ${REPOSITORY_URL}. Clone ${REPOSITORY_URL}.git`)).toEqual([REPOSITORY_URL, REPOSITORY_URL]);
+  });
+});
 
 describe('.github/dependabot.yml', () => {
   const text = (): string => read('.github/dependabot.yml');
@@ -55,6 +78,17 @@ describe('.github/dependabot.yml', () => {
 
   it('npm never bumps @playwright/test (its browsers are in the image)', () => {
     expect(ecosystem(text(), 'npm')).toMatch(/ignore:\n\s+- dependency-name: "@playwright\/test"/);
+  });
+
+  it('npm skips TypeScript major updates until typescript-eslint supports them', () => {
+    const entry = ecosystem(text(), 'npm');
+    const ignore = /^ {4}ignore:\n((?: {6}.*\n| {4}#.*\n)*)/m.exec(entry)?.[1] ?? '';
+    expect(ignore).toMatch(
+      /^ {6}- dependency-name: "typescript"\n {8}update-types: \["version-update:semver-major"\]$/m,
+    );
+    // Only majors: minor and patch updates of TypeScript still come in the grouped pull request.
+    expect(ignore).not.toMatch(/"typescript"\n(?! {8}update-types)/);
+    expect(entry).toMatch(/#.*TypeScript 7\.1.*typescript-eslint/i);
   });
 });
 
@@ -216,9 +250,55 @@ describe('tools/release-notes.sh', () => {
     expect(run('v1.2.0', '1.2.0', CHANGELOG.replace('[1.2.0]', '[1x2x0]')).status).not.toBe(0);
   });
 
+  it('accepts the tag of the current package.json version with the repository CHANGELOG', () => {
+    const version = (JSON.parse(read('package.json')) as { version: string }).version;
+    const result = spawnSync(join(ROOT, 'tools/release-notes.sh'), [`v${version}`], { encoding: 'utf8' });
+    expect(result.stderr).toBe('');
+    expect(result.status).toBe(0);
+    expect(result.stdout).toMatch(/^- /m);
+  });
+
   it('exists and is executable', () => {
     const script = join(ROOT, 'tools/release-notes.sh');
     expect(existsSync(script)).toBe(true);
     expect(statSync(script).mode & 0o111).not.toBe(0);
+  });
+});
+
+describe('release readiness', () => {
+  const version = (): string => (JSON.parse(read('package.json')) as { version: string }).version;
+
+  it('package.json has a released version and package-lock.json matches it', () => {
+    expect(version()).toMatch(/^\d+\.\d+\.\d+$/);
+    expect(version()).not.toBe('0.0.0');
+    const lock = JSON.parse(read('package-lock.json')) as { version: string; packages: Record<string, { version?: string }> };
+    expect(lock.version).toBe(version());
+    expect(lock.packages['']?.version).toBe(version());
+  });
+
+  it('CHANGELOG: "Unreleased" first, then 0.1.0 dated or with the placeholder the checklist says to fill in', () => {
+    const changelog = read('CHANGELOG.md');
+    const headings = [...changelog.matchAll(/^## \[([^\]]+)\].*$/gm)].map((m) => m[0]);
+    expect(headings[0]).toBe('## [Unreleased]');
+    expect(headings).toContainEqual(expect.stringMatching(/^## \[0\.1\.0\] - (?:YYYY-MM-DD|\d{4}-\d{2}-\d{2})$/));
+    expect(read('docs/dev/release-checklist.md')).toMatch(/YYYY-MM-DD.*date|date.*YYYY-MM-DD/i);
+  });
+
+  it('README: the signed .xpi is the normal Firefox install; the temporary add-on is the development route', () => {
+    const readme = read('README.md');
+    const firefox = /^### Firefox\n([\s\S]*?)^## /m.exec(readme)?.[1] ?? '';
+    expect(firefox).toContain('boards-for-redmine-<version>-firefox.xpi');
+    expect(firefox).toContain('Install Add-on From File');
+    expect(firefox).toMatch(/drag/i);
+    expect(firefox).toMatch(/updates itself/);
+    expect(firefox).toContain('Load Temporary Add-on');
+    expect(firefox.indexOf('.xpi')).toBeLessThan(firefox.indexOf('Load Temporary Add-on'));
+    expect(firefox).not.toMatch(/That is planned/);
+  });
+
+  it('release checklist: the Firefox smoke list installs the signed .xpi and checks it survives a restart', () => {
+    const checklist = read('docs/dev/release-checklist.md');
+    expect(checklist).toMatch(/Install Add-on From File[\s\S]*firefox\.xpi|firefox\.xpi[\s\S]*Install Add-on From File/);
+    expect(checklist).toMatch(/restart/i);
   });
 });

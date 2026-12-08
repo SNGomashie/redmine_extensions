@@ -80,4 +80,43 @@ describe('tools/package.sh', () => {
       expect(entries(zipPath(target)).filter((n) => n.endsWith('.map'))).toEqual([]);
     }
   });
+
+  it.each(['chrome', 'firefox', 'chrome-e2e'])('dist/%s has every manifest icon and the icon licence', (target) => {
+    const dir = join(DIST, target);
+    const manifest: unknown = JSON.parse(readFileSync(join(dir, 'manifest.json'), 'utf8'));
+    const icons = (manifest as { icons?: Record<string, string> }).icons ?? {};
+    expect(Object.keys(icons).sort((a, b) => Number(a) - Number(b))).toEqual(['16', '32', '48', '96', '128']);
+    for (const file of Object.values(icons)) expect(existsSync(join(dir, file)), file).toBe(true);
+    expect(existsSync(join(dir, 'icons/LICENSE.md'))).toBe(true);
+  });
+
+  it('writes dist/updates.json pointing at the Firefox .xpi of this version', () => {
+    const updates: unknown = JSON.parse(readFileSync(join(DIST, 'updates.json'), 'utf8'));
+    expect(updates).toEqual({
+      addons: {
+        'boards-for-redmine@redmine-extensions': {
+          updates: [
+            {
+              version: version(),
+              update_link: `https://github.com/SNGomashie/redmine_extensions/releases/download/v${version()}/boards-for-redmine-${version()}-firefox.xpi`,
+            },
+          ],
+        },
+      },
+    });
+  });
+
+  it('gives the Firefox zip the update URL', () => {
+    const gecko = (manifestOf(zipPath('firefox'))['browser_specific_settings'] as { gecko: Record<string, unknown> }).gecko;
+    expect(gecko['update_url']).toBe('https://github.com/SNGomashie/redmine_extensions/releases/latest/download/updates.json');
+    expect(manifestOf(zipPath('chrome'))).not.toHaveProperty('browser_specific_settings');
+  });
+
+  it('puts the icons and their licence in both zips', () => {
+    for (const target of ['chrome', 'firefox']) {
+      const names = entries(zipPath(target));
+      for (const size of [16, 32, 48, 96, 128]) expect(names).toContain(`icons/icon-${size}.png`);
+      expect(names).toContain('icons/LICENSE.md');
+    }
+  });
 });

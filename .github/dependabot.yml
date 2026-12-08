@@ -11,8 +11,12 @@ updates:
     cooldown:
       default-days: 7
     # @playwright/test moves with the devcontainer image, which bakes in its browsers (PLAYWRIGHT_VERSION).
+    # TypeScript majors wait until TypeScript 7.1 and a stable typescript-eslint support them. Minor and patch
+    # updates still come in the group (a minor may need a typescript-eslint update that supports it).
     ignore:
       - dependency-name: "@playwright/test"
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
     groups:
       npm:
         patterns: ["*"]

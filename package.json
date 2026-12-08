@@ -1,6 +1,6 @@
 {
   "name": "boards-for-redmine",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "private": true,
   "description": "Kanban boards for Redmine as a Chrome and Firefox extension, using only Redmine's REST API.",
   "license": "GPL-2.0-only",
@@ -16,8 +16,9 @@
     "i18n": "node tools/check-i18n.mjs",
     "test:unit": "vitest run",
     "test:e2e": "playwright test",
-    "lint:ext": "web-ext lint --source-dir dist/firefox",
-    "package": "tools/package.sh"
+    "lint:ext": "web-ext lint --self-hosted --source-dir dist/firefox",
+    "package": "tools/package.sh",
+    "icons": "node tools/render-icons.mjs"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
