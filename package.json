@@ -1,6 +1,6 @@
 {
   "name": "boards-for-redmine",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "Kanban boards for Redmine as a Chrome and Firefox extension, using only Redmine's REST API.",
   "license": "GPL-2.0-only",
