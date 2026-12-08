@@ -10,6 +10,8 @@ import { REPOSITORY_URL, UPDATE_URL } from '../../src/manifest';
 
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 const read = (path: string): string => readFileSync(join(ROOT, path), 'utf8');
+/** `text` as a literal inside a RegExp. */
+const literal = (text: string): string => text.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');
 
 /** The `- package-ecosystem: <name>` entry of dependabot.yml, up to the next entry. */
 function ecosystem(text: string, name: string): string {
@@ -50,11 +52,15 @@ describe('.github/dependabot.yml', () => {
     ['docker', '/.devcontainer', 'build(deps)'],
   ])('%s: monthly, 7-day cooldown, minor and patch grouped, Conventional Commit prefix', (name, dir, prefix) => {
     const entry = ecosystem(text(), name);
-    expect(entry).toMatch(new RegExp(`^ {4}directory: ${dir.replace(/[./]/g, '\\$&')}$`, 'm'));
+    expect(entry).toMatch(new RegExp(`^ {4}directory: ${literal(dir)}$`, 'm'));
     expect(entry).toMatch(/interval: monthly/);
     expect(entry).toMatch(/cooldown:\n\s+default-days: 7/);
-    expect(entry).toMatch(/groups:\n\s+\S+:\n(?:\s+.*\n)*?\s+update-types: \["minor", "patch"\]/);
-    expect(entry).toMatch(new RegExp(`prefix: "${prefix.replace(/[()]/g, '\\$&')}"`));
+    // Line by line: the update-types line comes after the groups key (no backtracking regex over the file).
+    const lines = entry.split('\n');
+    const groups = lines.findIndex((line) => /^ {4}groups:$/.test(line));
+    expect(groups).toBeGreaterThan(-1);
+    expect(lines.slice(groups + 1).some((line) => line.trim() === 'update-types: ["minor", "patch"]')).toBe(true);
+    expect(entry).toMatch(new RegExp(`prefix: "${literal(prefix)}"`));
     // The commit-msg hook only knows these types and scopes; Dependabot adds ": " after a closing parenthesis.
     const hook = read('.githooks/commit-msg');
     const [type, scope] = /^(\w+)\((\w+)\)$/.exec(prefix)?.slice(1) ?? [];
