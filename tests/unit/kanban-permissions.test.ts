@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { canEditIssue, roleIdsFor } from '../../src/features/kanban/permissions';
+import { canAddIssues, canEditIssue, roleIdsFor } from '../../src/features/kanban/permissions';
 import type { CurrentUser } from '../../src/lib/redmine/endpoints';
 
 const user = (attrs: Partial<CurrentUser> = {}): CurrentUser => ({
@@ -47,5 +47,18 @@ describe('canEditIssue', () => {
     expect(canEditIssue({ user: user(), roles }, issue(3, 5))).toBe(false);
     expect(canEditIssue({ user: user(), roles }, issue(99, 5))).toBe(false);
     expect(canEditIssue({ user: user(), roles: new Map() }, issue(1))).toBe(false);
+  });
+});
+
+describe('canAddIssues', () => {
+  it('lets an administrator add issues to any project', () => {
+    expect(canAddIssues({ user: user({ admin: true, memberships: [] }), roles: new Map() }, 9)).toBe(true);
+  });
+
+  it('needs a role with add_issues in that project', () => {
+    const adding = new Map(roles).set(6, ['add_issues']);
+    expect(canAddIssues({ user: user(), roles: adding }, 2)).toBe(true);
+    expect(canAddIssues({ user: user(), roles: adding }, 1)).toBe(false);
+    expect(canAddIssues({ user: user(), roles: adding }, 9)).toBe(false);
   });
 });

@@ -15,7 +15,6 @@ import {
   fetchTrackers,
   fetchVersions,
   type CurrentUser,
-  type Issue,
   type Principal,
 } from '../../lib/redmine/endpoints';
 import type { RedmineClient } from '../../lib/redmine/client';
@@ -30,7 +29,7 @@ import { filterOptions, parseFilters, toBoardFilters } from './filters';
 import { loadBoardIssues } from './load';
 import { moveSaver } from './moves';
 import { attachPopup, currentCard, refreshModel } from './popup';
-import { canEditIssue, roleIdsFor, type EditContext } from './permissions';
+import { canAddIssues, canEditIssue, roleIdsFor, type EditContext } from './permissions';
 import { renderBoard } from './render';
 import { saveMove } from './save';
 import { openSettingsDialog } from './settings';
@@ -73,9 +72,9 @@ function showNoKey(root: HTMLElement): void {
   );
 }
 
-/** The user and the permissions of their roles in the projects of `issues` (each role read once). */
-async function editContext(client: RedmineClient, user: CurrentUser, issues: readonly Issue[]): Promise<EditContext> {
-  const roleIds = user.admin ? [] : roleIdsFor(user, issues.map((issue) => issue.projectId));
+/** The user and the permissions of their roles in `projectIds` (each role read once). */
+async function editContext(client: RedmineClient, user: CurrentUser, projectIds: Iterable<number>): Promise<EditContext> {
+  const roleIds = user.admin ? [] : roleIdsFor(user, projectIds);
   const roles = await Promise.all(roleIds.map((id) => fetchRole(client, id)));
   return { user, roles: new Map(roles.map((role) => [role.id, role.permissions])) };
 }
@@ -139,13 +138,15 @@ export async function mountBoardPage({ site, route, document }: FeatureContext):
     const models = new Map<number, Card>();
     let lanes: Principal[] = [];
     let boardElement: HTMLElement | null = null;
+    // The roles of the last load: the board's project and the projects of its issues.
+    let access: EditContext = { user, roles: new Map() };
 
     /** Loads the issues and (re)builds the board below the filter bar. */
     const showBoard = async (): Promise<void> => {
       const days = effectiveClosedWindow(values, closedDays);
       const issues = await loadBoardIssues(client, route.projectId, filters, days);
       const board = buildBoard({ statuses, priorities, memberships, issues, hiddenStatusIds, statusOrder });
-      const access = await editContext(client, user, issues);
+      access = await editContext(client, user, [project.id, ...issues.map((issue) => issue.projectId)]);
       const element = renderBoard(board, { baseUrl: site, priorities, canEdit: (card) => canEditIssue(access, card) });
       models.clear();
       for (const [id, card] of cardModels(board)) models.set(id, card);
@@ -235,11 +236,28 @@ export async function mountBoardPage({ site, route, document }: FeatureContext):
     });
     const settingsIcon = spriteIcon('settings');
     const settingsLabel = t('kanban_settings');
+    // Redmine's own "New issue" link, in a new tab so the board stays open. A hint from roles, as for dragging.
+    const adding = project.trackers.length > 0 && canAddIssues(access, project.id);
+    const addIcon = spriteIcon('add');
+    const newIssue = adding
+      ? h(
+          'a',
+          {
+            class: 'icon icon-add new-issue',
+            href: `${site.replace(/\/+$/, '')}/projects/${encodeURIComponent(project.identifier)}/issues/new`,
+            target: '_blank',
+            rel: 'noopener',
+          },
+          addIcon,
+          addIcon ? h('span', { class: 'icon-label' }, t('kanban_new_issue')) : t('kanban_new_issue'),
+        )
+      : null;
     // Added once the board works: Save re-renders it with the popup and drag engine in place.
     root.prepend(
       h(
         'div',
         { class: 'contextual' },
+        ...(newIssue ? [newIssue] : []),
         h(
           'a',
           { class: 'icon icon-settings', href: '#', role: 'button', onclick: openSettings },

@@ -243,6 +243,29 @@ describe('Kanban board page', () => {
     expect(root().querySelector('.rb-card[data-issue-id="27"]')).not.toBeNull();
   });
 
+  it('a "New issue" link opens the issue form of the project in a new tab, for a role with add_issues', async () => {
+    chrome.storage.local.data[`apiKey:${SITE}`] = { key: 'k', source: 'page', login: 'alice' };
+    rolePermissions = ['view_issues', 'add_issues'];
+    vi.stubGlobal('fetch', boardApi(boardFixtures));
+    await kanban.mount({ site: SITE, route, document });
+    const links = [...root().querySelectorAll<HTMLAnchorElement>('div.contextual a')];
+    expect(links.map((a) => a.className)).toEqual(['icon icon-add new-issue', 'icon icon-settings']);
+    const link = links[0]!;
+    expect(link.textContent).toBe('kanban_new_issue');
+    expect(link.href).toBe(`${SITE}/projects/boards-demo/issues/new`);
+    expect(link.target).toBe('_blank');
+    expect(link.rel).toBe('noopener');
+  });
+
+  it('has no "New issue" link without add_issues', async () => {
+    chrome.storage.local.data[`apiKey:${SITE}`] = { key: 'k', source: 'page', login: 'alice' };
+    rolePermissions = ['view_issues', 'edit_issues'];
+    vi.stubGlobal('fetch', boardApi(boardFixtures));
+    await kanban.mount({ site: SITE, route, document });
+    expect(root().querySelector('div.contextual a.icon-settings')).not.toBeNull();
+    expect(root().querySelector('a.new-issue')).toBeNull();
+  });
+
   it('a Settings link in the contextual area hides a status and re-renders the board without a reload', async () => {
     chrome.storage.local.data[`apiKey:${SITE}`] = { key: 'k', source: 'page', login: 'alice' };
     const fetchMock = boardApi(boardFixtures);

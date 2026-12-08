@@ -6,6 +6,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+
+- A "New issue" link on the board, for users who may add issues. It opens the project's new issue form in a new tab.
+
+### Fixed
+
+- The Unassigned row stays on the board when every card has an assignee, so a card can still be dragged there.
+- Firefox: in a card popup without a description, the % done bar no longer sticks out of the box. The popup is now
+  always 320 px wide, with the percentage next to the bar.
+
 ## [0.1.0] - 2026-12-08
 
 ### Added

@@ -9,7 +9,8 @@ Development).
 ## Features
 
 - A "Kanban" tab after "Issues" in each project menu. The board opens inside Redmine.
-- One column per issue status, with a count, and one row per assignee (users, groups, then Unassigned).
+- One column per issue status, with a count, and one row per assignee (users, groups, then Unassigned). The
+  Unassigned row is always there, so a card can be dragged away from its assignee.
 - Filters by tracker, target version and assignee ("<< me >>" includes your groups). Filters live in the board URL,
   so a filtered board can be bookmarked. They never change your saved Redmine issue query.
 - A "Closed issues" filter: how far back closed issues go (none, or the last 7 to 365 days). The default is 14 days,
@@ -19,6 +20,7 @@ Development).
 - Touch drag on phones and tablets: press and hold a card, then slide it.
 - A details popup on each card: description, assignee, author, dates, % done, version and hours.
 - Per-project choice of the statuses shown as columns and of their order ("Settings" on the board).
+- "New issue" on the board opens Redmine's new issue form for the project in a new tab.
 
 ## Requirements
 
@@ -76,7 +78,9 @@ click "Load Temporary Add-on…" and choose `boards-for-redmine-<version>-firefo
 4. Drag a card to another cell to change its status, its assignee, or both. Escape cancels a drag. On a touch
    screen, press and hold the card first.
 5. Rest the mouse on a card (or tap it) for its details.
-6. "Settings" on the board chooses the statuses shown as columns for this project. The arrow buttons next to
+6. "New issue" at the top right of the board opens the project's new issue form in a new tab. Reload the board
+   afterwards to see the new card.
+7. "Settings" on the board chooses the statuses shown as columns for this project. The arrow buttons next to
    each status change the column order; "Redmine order" resets it. "Closed issues shown" sets the project's default
    closed-issue window; the filter can still pick another one.
 

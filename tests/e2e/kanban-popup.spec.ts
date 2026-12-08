@@ -79,6 +79,31 @@ test.describe('Card details popup', () => {
     await expect(popup(page)).toBeHidden();
   });
 
+  test('without a description the progress bar stays inside the popup', async ({
+    context,
+    optionsPage,
+    redmineUrl,
+  }) => {
+    const page = await openBoard({ context, optionsPage, redmineUrl }, project);
+    await cardOf(page, withDue).hover();
+    await expect(popup(page)).toBeVisible();
+    await expect(popup(page).locator('.rb-popup-description')).toHaveCount(0);
+    // A set width: sized to its content, the popup came out too narrow for the bar in Firefox.
+    const box = (await popup(page).boundingBox())!;
+    expect(box.width).toBe(320);
+    const bar = (await popup(page).locator('.attribute.progress table.progress').boundingBox())!;
+    const percent = (await popup(page).locator('.attribute.progress .percent').boundingBox())!;
+    for (const inner of [bar, percent]) {
+      expect(inner.x).toBeGreaterThanOrEqual(box.x);
+      expect(inner.x + inner.width).toBeLessThanOrEqual(box.x + box.width);
+      expect(inner.y + inner.height).toBeLessThanOrEqual(box.y + box.height);
+    }
+    // The percentage sits next to the bar, on the same line.
+    expect(percent.x).toBeGreaterThanOrEqual(bar.x + bar.width);
+    expect(Math.abs(percent.y + percent.height / 2 - (bar.y + bar.height / 2))).toBeLessThan(4);
+    await page.screenshot({ path: 'tmp/screenshots/kanban-popup-no-description.png' });
+  });
+
   test('a description with markup shows as text', async ({ context, optionsPage, redmineUrl }) => {
     const page = await openBoard({ context, optionsPage, redmineUrl }, project);
     const title = await page.title();

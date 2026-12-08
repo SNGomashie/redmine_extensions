@@ -49,7 +49,11 @@ Redmine (`http://localhost:3020`, project `boards-demo`, user `alice` / `alice-p
       the change.
 - [ ] Touch: in Responsive Design Mode (Ctrl+Shift+M) with touch simulation on, press and hold a card, then drag it
       to another cell. A quick swipe scrolls instead.
-- [ ] Popup: rest the mouse on a card. Its details show after a moment and hide when the mouse leaves.
+- [ ] Popup: rest the mouse on a card. Its details show after a moment and hide when the mouse leaves. On a card
+      without a description, the % done bar and its percentage stay inside the box, on one line.
+- [ ] Unassigned: filter by assignee "<< me >>", "Apply". The Unassigned row is still there, empty. Drag a card
+      into it: it saves. Drag it back.
+- [ ] New issue: "New issue" at the top right of the board opens the project's new issue form in a new tab.
 - [ ] Settings: "Settings" on the board, untick a status, "Save". Its column leaves the board and stays hidden after
       a reload. Tick it again.
 - [ ] Column order: "Settings" on the board, move "Resolved" up once, "Save". Resolved is the second column and stays

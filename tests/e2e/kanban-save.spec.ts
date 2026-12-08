@@ -72,6 +72,27 @@ test.describe('Kanban: saving moves', () => {
     expect(details).toContain('"name":"assigned_to_id"');
   });
 
+  test('with every card assigned, a card can still be dropped in the Unassigned lane', async ({
+    context,
+    optionsPage,
+    redmineUrl,
+  }) => {
+    const task = await createIssue(project, { subject: 'Unassign me', assigned_to_id: alice });
+    await createIssue(project, { subject: 'Bob task', assigned_to_id: bob });
+    const page = await openBoard({ context, optionsPage, redmineUrl }, project);
+    await expect(page.locator('#rb-kanban tr.rb-row').last()).toHaveAttribute('data-assignee-id', '');
+    await expect(cell(page, NEW, '').locator('.rb-card')).toHaveCount(0);
+
+    await dragTo(page, cardOf(page, task), cell(page, NEW, ''));
+    await settled(page);
+    await expect(cell(page, NEW, '').locator(`.rb-card[data-issue-id="${task.id}"]`)).toBeVisible();
+    await expect(page.locator('#rb-kanban-flash')).toHaveCount(0);
+    const saved = await getIssue(task.id);
+    expect(field(saved, 'assigned_to')).toBeUndefined();
+    expect(idOf(field(saved, 'status'))).toBe(NEW);
+    await page.screenshot({ path: 'tmp/screenshots/kanban-unassigned-lane.png' });
+  });
+
   test("a Reporter's cards cannot be dragged", async ({ context, optionsPage, redmineUrl }) => {
     const task = await createIssue(project, { subject: 'Not mine', assigned_to_id: alice });
     const page = await openBoard({ context, optionsPage, redmineUrl }, project, 'carol');

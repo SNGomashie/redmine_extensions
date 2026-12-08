@@ -222,11 +222,13 @@ item fails the whole list as `invalid_response`. Project ids go into the path th
   (`filters.ts`) and the board issues load with the valid ones; `buildBoard()` without the statuses the user hid
   (`hidden-statuses.ts`), in the user's column order (`status-order.ts`), with the closed-issue window of `rb_closed` or
   else the project default (`closed-default.ts`; the three read in parallel); the
-  user's roles in the projects of the loaded issues are read once each (`fetchRole`, none for an admin); then
+  user's roles in the board's project and the projects of the loaded issues are read once each (`fetchRole`, none
+  for an admin); then
   `renderFilterBar()` and `renderBoard()` with `canEdit` from `permissions.ts`, `attachPopup()` (card models from
   the board, placed with `currentCard()`), and `attachDrag()` with the `onMove` of `moves.ts` (saving through
-  `saveMove`) and `onStart` hiding the popup. Last, `div.contextual` with the "Settings" link (`a.icon-settings`)
-  goes first in `#rb-kanban`. Its dialog's Save waits for the moves being saved (`onMove.idle()`), reloads the
+  `saveMove`) and `onStart` hiding the popup. Last, `div.contextual` goes first in `#rb-kanban`: Redmine's "New issue" link
+  (`a.icon-add.new-issue` to `<base>/projects/<identifier>/issues/new`, `target="_blank"`, `rel="noopener"`; only when
+  the project has trackers and `canAddIssues`), then the "Settings" link (`a.icon-settings`). Its dialog's Save waits for the moves being saved (`onMove.idle()`), reloads the
   issues and replaces the board element below the filter bar (no page reload), renames the filter's default option,
   then writes the hidden ids, the column order and the closed default; a failed reload or write keeps the old
   settings (all three put back). The popup and drag engine listen on `#rb-kanban`, so they keep working; the
@@ -265,6 +267,7 @@ item fails the whole list as `invalid_response`. Project ids go into the path th
 - `permissions.ts` (pure): `roleIdsFor(user, projectIds)`, `canEditIssue({ user, roles }, issue)`: admin, or a
   role in the issue's project with `edit_issues`, or `edit_own_issues` when the user wrote the issue. A hint for
   which cards drag: per-tracker permissions and the Non-member role are not in the API; Redmine's answer rules.
+  `canAddIssues({ user, roles }, projectId)`: admin, or a role in the project with `add_issues`.
 - `save.ts`: `saveMove(client, { issueId, updatedOn, statusId, assigneeId })` → `SaveResult`. Re-reads the issue:
   another `updated_on` is a `conflict` (no PUT). Else PUTs status + assignee and re-reads: another status or
   assignee is `not_accepted` (Redmine dropped a value; still 204). Errors: 422 with messages → `invalid`, 403 →
@@ -330,6 +333,7 @@ item fails the whole list as `invalid_response`. Project ids go into the path th
   `{ columns, lanes, cells }`. Columns: visible statuses in `statusOrder` (`applyStatusOrder`; absent = API order)
   with a card `count`. Lanes: assignees with at
   least one visible card; users by name, then groups by name, then Unassigned (key `none`, `assignee: null`).
+  Unassigned is there whenever any card is, even empty, so a card can always be dropped there.
   Lane keys are `principal:<id>`; a principal missing from the memberships is a user. `cells` maps
   `cellKey(lane, statusId)` to cards for every lane × column; `cardsAt(board, lane, statusId)` reads it. Cards
   sort by priority rank (index in the priorities list, highest first; unknown = -1), then id.
@@ -347,7 +351,7 @@ item fails the whole list as `invalid_response`. Project ids go into the path th
 | `div.rb-card[data-issue-id][data-priority-rank][data-editable][data-updated-on]` | In a cell. `data-priority-rank` = index of the priority (higher first), `data-editable="true"` = can be dragged (`"false"` plus class `rb-card-readonly` otherwise), `data-updated-on` = the issue's `updated_on` as last read (conflict check). Classes `priority-<id>` and `priority-<position name>` (Redmine's, for themes). `div.rb-card-header` (`span.rb-card-id` `#id`, `span.rb-card-tracker`), `div.rb-card-subject > a[href=<base>/issues/<id>]`, `div.rb-card-priority` |
 | `.rb-card.rb-card-helper` | In `#rb-kanban` while a card is dragged: a fixed-position copy without `data-*`, `aria-hidden` |
 | `rb-dragging`, `rb-drop-target`, `body.rb-kanban-dragging` | While a card is dragged: on the source card, the cell under the pointer, and `body` |
-| `div#rb-card-popup[role=tooltip]` | Last child of `#rb-kanban`, created on first show, `hidden` otherwise. Fixed position, `pointer-events: none`, max 320 px. `p.rb-popup-description`, then Redmine's `div.attributes > div.attribute.<assigned-to\|author\|start-date\|due-date\|progress\|updated\|fixed-version\|category\|estimated-hours\|spent-time>` with `div.label` + `div.value` (`overdue` on a past due date); progress: `table.progress.progress-<n>` (`td.closed`/`td.todo`, widths through CSSOM) + `p.percent`. For a lane tap: `span.rb-popup-name`. The shown card gets `aria-describedby="rb-card-popup"` |
+| `div#rb-card-popup[role=tooltip]` | Last child of `#rb-kanban`, created on first show, `hidden` otherwise. Fixed position, `pointer-events: none`, 320 px wide (at most the viewport less 16 px: a content-sized popup came out too narrow for the progress bar in Firefox). `p.rb-popup-description`, then Redmine's `div.attributes > div.attribute.<assigned-to\|author\|start-date\|due-date\|progress\|updated\|fixed-version\|category\|estimated-hours\|spent-time>` with `div.label` + `div.value` (`overdue` on a past due date); progress: `table.progress.progress-<n>` (`td.closed`/`td.todo`, widths through CSSOM) + `p.percent`, side by side in a flex row. For a lane tap: `span.rb-popup-name`. The shown card gets `aria-describedby="rb-card-popup"` |
 | `.rb-card.rb-card-saving` | While a dropped card's move is being saved |
 | `div#rb-kanban-flash.flash.error[role=alert][data-issue-id]` | First child of `#rb-kanban` after a failed move: the message (conflict, unknown: plus `a` "Reload the board." to the board URL). Removed by the next successful move of the same card |
 | `p.nodata` | In `#rb-kanban` when the board has no issue ("No data to display") |

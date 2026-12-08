@@ -122,6 +122,15 @@ describe('buildBoard lanes', () => {
     expect(b.lanes).toEqual([]);
   });
 
+  it('keeps an empty Unassigned lane, last, when every card has an assignee', async () => {
+    const f = await load();
+    const assigned = f.issues.filter((i) => i.assignee);
+    const b = buildBoard({ ...f, issues: assigned, hiddenStatusIds: [] });
+    expect(b.lanes.at(-1)).toEqual({ key: 'none', assignee: null });
+    expect(b.lanes.filter((l) => l.key === 'none')).toHaveLength(1);
+    for (const column of b.columns) expect(ids(b, 'none', column.status.id)).toEqual([]);
+  });
+
   it('fills every lane × column cell', async () => {
     const b = await board();
     expect(ids(b, 'none', 1)).toEqual([1, 21]);

@@ -107,6 +107,8 @@ export function buildBoard(input: BoardInput): Board {
     counts.set(issue.status.id, (counts.get(issue.status.id) ?? 0) + 1);
   }
 
+  // The Unassigned lane stays, even empty, so a card can always be dragged away from its assignee.
+  if (lanes.size > 0 && !lanes.has(UNASSIGNED_LANE)) lanes.set(UNASSIGNED_LANE, { key: UNASSIGNED_LANE, assignee: null });
   const orderedLanes = [...lanes.values()].sort(laneOrder);
   const cells = new Map<string, readonly Card[]>();
   for (const lane of orderedLanes) {

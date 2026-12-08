@@ -28,3 +28,9 @@ export function canEditIssue(context: EditContext, issue: { projectId: number; a
     return permissions.includes('edit_issues') || (own && permissions.includes('edit_own_issues'));
   });
 }
+
+/** Administrator, or a role in the project with `add_issues`: whether the board offers "New issue". */
+export function canAddIssues(context: EditContext, projectId: number): boolean {
+  if (context.user.admin) return true;
+  return roleIdsFor(context.user, [projectId]).some((id) => (context.roles.get(id) ?? []).includes('add_issues'));
+}

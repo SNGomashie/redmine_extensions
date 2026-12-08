@@ -337,6 +337,10 @@
       }
     }
   },
+  "kanban_new_issue": {
+    "message": "New issue",
+    "description": "Board link to the project's new issue form (opens in a new tab)"
+  },
   "kanban_settings": {
     "message": "Settings",
     "description": "Board settings link and dialog title"
